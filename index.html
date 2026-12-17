@@ -177,15 +177,20 @@ docsNow().forEach(([key,id,data])=>{const j=JSON.stringify(data);now[key]=j;if(C
 if(key==='fam')b.set(F,data,{merge:true});else if(key.startsWith('kid:'))b.set(doc(F,'kids',id),data);else b.set(doc(F,'photos',id),data)});
 Object.keys(CL.last).forEach(key=>{if(key in now)return;const[t,id]=key.split(':');if(t==='kid'){b.delete(doc(F,'kids',id));n++}if(t==='ph'){b.delete(doc(F,'photos',id));n++}});
 CL.last=now;if(n)b.commit().catch(e=>{CL.status='error';CL.err=errMsg(e);rp()})}
-async function cloudInit(){if(!cfgOK()||CL.m)return;try{
+function cloudInit(){if(!cfgOK())return Promise.resolve();CL.p=CL.p||loadFirebase();return CL.p}
+async function loadFirebase(){try{
 const [a,au,fs]=await Promise.all([import(FB+'firebase-app.js'),import(FB+'firebase-auth.js'),import(FB+'firebase-firestore.js')]);
 const app=a.initializeApp(window.SK_FIREBASE);CL.m={...a,...au,...fs};CL.auth=au.getAuth(app);
 try{CL.db=fs.initializeFirestore(app,{localCache:fs.persistentLocalCache({tabManager:fs.persistentMultipleTabManager()})})}catch(e){CL.db=fs.getFirestore(app)}
 au.onAuthStateChanged(CL.auth,u=>{CL.user=u;if(u)afterSignIn();else{stopSync();CL.status='off';rp()}});
 au.getRedirectResult(CL.auth).catch(e=>{CL.status='error';CL.err=errMsg(e);rp()});
-}catch(e){CL.m=null;CL.status='error';CL.err='Sign-in could not load. Check your internet connection.';rp()}}
-async function signIn(){await cloudInit();if(!CL.m){toast('Sign-in needs internet the first time');return}const pr=new CL.m.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});
-try{await CL.m.signInWithPopup(CL.auth,pr)}catch(e){if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment'].includes(e.code))CL.m.signInWithRedirect(CL.auth,pr);else if(!['auth/popup-closed-by-user','auth/cancelled-popup-request'].includes(e.code)){CL.status='error';CL.err=errMsg(e);rp()}}}
+rp()}catch(e){CL.m=null;CL.p=null;CL.status='error';CL.err='Sign-in could not load ('+((e&&(e.code||e.message))||'error')+'). Check your internet connection and try again.';rp()}}
+async function signIn(redirect){CL.err='';if(!CL.m){toast('Getting sign-in ready…');await cloudInit();if(CL.m)toast('Ready. Tap Sign in with Google again.');else toast('Sign-in could not load. Check your internet.');rp();return}
+const pr=new CL.m.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});
+if(redirect){toast('Opening Google…');try{await CL.m.signInWithRedirect(CL.auth,pr)}catch(e){CL.status='error';CL.err=errMsg(e);rp()}return}
+toast('Opening Google sign-in…');
+try{await CL.m.signInWithPopup(CL.auth,pr)}catch(e){const c=e&&e.code;CL.status='error';CL.alt=true;
+CL.err=c==='auth/popup-blocked'?'The phone blocked the Google window. Allow pop-ups for this site, or tap “Sign in another way”.':['auth/popup-closed-by-user','auth/cancelled-popup-request'].includes(c)?'The Google window closed before sign-in finished. Try again, or tap “Sign in another way”.':errMsg(e);rp()}}
 async function signOutNow(){stopSync();CL.fid=null;CL.fam=null;lsSet('sk-cloud',null);try{await CL.m.signOut(CL.auth)}catch(e){}toast('Signed out. Data stays on this phone.');rp()}
 function stopSync(){CL.unsub.forEach(f=>{try{f()}catch(e){}});CL.unsub=[];CL.on=false;CL.ready=false}
 const isSample=()=>S.kids.every(k=>k.id==='k1'||k.id==='k2')&&!(S.custom||[]).length;
@@ -224,7 +229,7 @@ CL.fid=fid;CL.last={};startSync();toast('You joined the family')}catch(e){CL.sta
 function cloudCard(){const H='<div class="card"><h3 style="font-size:22px">Google sign-in and sync</h3>';
 if(!cfgOK())return H+'<p class="note">Not set up yet. Add your Firebase settings to firebase-config.js, as the Phase 2 guide explains. Everything still works on this phone.</p></div>';
 const err=CL.err?`<p class="note" style="color:var(--coral);font-weight:800">${esc(CL.err)}</p>`:'';
-if(!CL.user)return H+`<p>Sign in with Google to keep your family’s progress safe in your account and use Skill Kids on more than one phone. Children never need an account.</p>${err}<button class="go" id="gIn">Sign in with Google</button></div>`;
+if(!CL.user)return H+`<p>Sign in with Google to keep your family’s progress safe in your account and use Skill Kids on more than one phone. Children never need an account.</p>${err}<button class="go" id="gIn">${CL.m?'Sign in with Google':'Getting sign-in ready…'}</button>${CL.alt?' <button class="btn2" id="gIn2">Sign in another way</button>':''}<p class="note" style="margin-top:8px">Sign-in system: ${CL.m?'ready':navigator.onLine?'loading':'needs internet'}</p></div>`;
 const who=`<p class="note">Signed in as <strong>${esc(CL.user.displayName||'')}</strong> ${esc(CL.user.email||'')}</p>`;
 if(CL.status==='connecting')return H+who+'<p>Connecting…</p></div>';
 if(CL.status==='choose')return H+who+`<p>Is this the first phone for your family?</p><button class="go" id="cCreate" style="width:100%">Yes: save this phone’s data to my account</button><label for="cCode">Or join another parent’s family with their 6-character code</label><div style="display:flex;gap:8px"><input type="text" id="cCode" maxlength="7" placeholder="e.g. K7M2QX" autocapitalize="characters"><button class="btn" id="cJoin">Join</button></div>${err}<button class="btn2" id="gOut" style="margin-top:12px">Sign out</button></div>`;
@@ -385,6 +390,7 @@ else if(d.trial){S.plan='premium';save();toast('Premium is on (test only)');rend
 else if(d.free){S.plan='free';save();render()}
 else if(d.autoa){autoAssign(kid(d.autoa));save();toast('Age-right paths ticked');render()}
 else if(b.id==='gIn')signIn();
+else if(b.id==='gIn2')signIn(true);
 else if(b.id==='gOut')signOutNow();
 else if(b.id==='cCreate')createFamily();
 else if(b.id==='cJoin')joinFamily(document.getElementById('cCode').value);
