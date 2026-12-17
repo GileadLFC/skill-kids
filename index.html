@@ -102,7 +102,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 </style>
 <main class="wrap" id="app"></main>
 <div id="ov"></div>
-
+<script src="firebase-config.js"></script>
 <script>
 {
 const K='skillpath-v1';
@@ -135,7 +135,7 @@ const seed=()=>({rewards:[{id:'r1',n:'Choose Saturday’s meal',c:20},{id:'r2',n
 {id:'k1',name:'Ada',age:8,col:'#e2457a',assigned:['morning','clock','naira','creation','typing','kind'],done:{morning:[0,1],clock:[0]},pending:[],stars:12,used:{d:'',m:0}},
 {id:'k2',name:'Tobi',age:11,col:'#2f80ed',assigned:['logic','typing','online','verses','polite','kind'],done:{logic:[0]},pending:[{p:'polite',s:1}],stars:8,used:{d:'',m:0}}]});
 let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}if(!S||!S.kids)S=seed();
-const fx=k=>{k.spent=k.spent||0;k.owned=k.owned||[];k.eq=k.eq||{};k.photos=k.photos||[];k.gn=k.gn||'Hoot';k.sur=k.sur||{};return k};
+const fx=k=>{k.spent=k.spent||0;k.owned=k.owned||[];k.eq=k.eq||{};k.photos=k.photos||[];k.gn=k.gn||'Hoot';k.sur=k.sur||{};k.photos.forEach((f,i)=>{f.id=f.id||('p'+i+'_'+k.id+'_'+String(f.d||'').replace(/\D/g,''));f.at=f.at||i+1});return k};
 S.kids.forEach(fx);S.rewards=S.rewards||seed().rewards;S.claims=S.claims||[];
 const bal=k=>Math.max(0,k.stars-(fx(k).spent));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -156,7 +156,84 @@ function greet(k,next){return pick([`Hi ${k.name}! I’m ${k.gn}. ${next?`Shall 
 function shopView(){const k=fx(kid(V.k));if(timeCheck(k))return;app.innerHTML=`<button class="btn2" data-back="kid">← Back</button><div class="hero sec"><div style="text-align:center">${avatarSVG(k,200)}<h2 style="font-size:40px">${esc(k.name)}</h2><div class="stat" style="display:inline-block;margin-top:8px">${bal(k)} stars to spend</div></div><div><h3 style="font-size:28px;margin-bottom:10px">Dress up your avatar</h3><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(140px,1fr))">${ITEMS.map(it=>{const own=k.owned.includes(it.id),on=k.eq[it.slot]===it.id,lack=!own&&bal(k)<it.c;return `<div class="card" style="text-align:center;padding:10px">${avatarSVG(k,90,{[it.slot]:it.id})}<div style="font-weight:800">${it.n}</div><button class="${own?'btn2':'go'}" data-buy="${it.id}" ${lack?'disabled':''} style="width:100%;margin-top:6px;padding:8px">${own?(on?'Take off':'Wear'):lack?`Need ${it.c-bal(k)} more`:`Buy · ${it.c} stars`}</button></div>`}).join('')}</div></div></div>`}
 function rewardsView(){const k=fx(kid(V.k));if(timeCheck(k))return;const mine=S.claims.filter(c=>c.k===k.id).slice(-6).reverse();app.innerHTML=`<button class="btn2" data-back="kid">← Back</button><div class="guide sec">${owl(70)}<p class="bub">${esc(k.gn)}: Save your stars for something special! You have ${bal(k)} stars.</p></div><h2 class="sec" style="font-size:36px">Family rewards</h2><div class="grid" style="margin-top:12px">${S.rewards.map(r=>`<div class="card"><strong style="font-size:20px">${esc(r.n)}</strong><div class="note">${r.c} stars</div><div class="bar"><i style="width:${Math.min(100,bal(k)/r.c*100)}%;background:var(--sun)"></i></div><button class="go" data-ask="${r.id}" ${bal(k)<r.c?'disabled':''} style="width:100%;margin-top:10px">${bal(k)<r.c?`${r.c-bal(k)} more stars to go`:'Ask for this'}</button></div>`).join('')||'<p>Ask a grown-up to add some rewards.</p>'}</div>${mine.length?`<div class="card sec"><h3 style="font-size:22px">My requests</h3>${mine.map(c=>`<div class="row"><span>${esc(c.n)}</span><span class="note">${{asked:'Waiting for a grown-up',given:'Given. Enjoy!',refunded:'Stars given back'}[c.st]}</span></div>`).join('')}</div>`:''}`}
 function scrapView(){const k=fx(kid(V.k));if(timeCheck(k))return;app.innerHTML=`<button class="btn2" data-back="kid">← Back</button><h2 class="sec" style="font-size:36px">${esc(k.name)}’s scrapbook</h2>${k.photos.length?`<div class="photos sec">${k.photos.slice().reverse().map(f=>`<figure style="margin:0"><img src="${esc(f.img)}" alt="${esc(f.t||'Photo')}"><figcaption class="note"><strong>${esc(f.t||'')}</strong><br>${esc(f.d)}</figcaption></figure>`).join('')}</div>`:`<div class="guide sec">${owl(80)}<p class="bub">${esc(k.gn)}: When you finish a real-life task, add a photo and it will appear here!</p></div>`}<p class="note sec">${prem()?'Premium keeps up to 60 photos.':'The free plan keeps your 6 newest photos.'}</p>`}
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+
+/* ---------- Phase 2: Google sign-in and family sync (Firebase) ---------- */
+const FB=window.SK_FB_BASE||'https://www.gstatic.com/firebasejs/10.12.2/';
+const CL={m:null,auth:null,db:null,user:null,fid:null,fam:null,on:false,status:'off',err:'',last:{},unsub:[],timer:null};
+const cfgOK=()=>{const c=window.SK_FIREBASE;return !!(c&&c.apiKey&&!/PASTE/.test(c.apiKey))};
+const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const clone=o=>JSON.parse(JSON.stringify(o));
+function rp(){if(V.v==='parent'&&!ov.innerHTML)softRender()}
+function softRender(){const y=window.scrollY;render();window.scrollTo(0,y)}
+function errMsg(e){const c=(e&&e.code)||'';return {'permission-denied':'Permission denied. Publish the security rules (Phase 2 guide, step 5).','auth/unauthorized-domain':'This web address is not allowed yet. Add it under Authentication, Settings, Authorized domains.','auth/network-request-failed':'No internet connection.','unavailable':'Offline. Changes will sync when you are back online.'}[c]||('Something went wrong ('+(c||(e&&e.message)||'error')+').')}
+function queuePush(){if(!CL.on)return;clearTimeout(CL.timer);CL.timer=setTimeout(pushAll,600)}
+const famData=()=>clone({settings:{pin:S.pin,approve:S.approve,limit:S.limit,cur:S.cur||'NGN',faith:faith(),plan:S.plan||'free'},rewards:S.rewards||[],claims:(S.claims||[]).slice(-100),custom:S.custom||[],kidOrder:S.kids.map(k=>k.id)});
+const kidData=k=>{const o=clone(k);delete o.photos;return o};
+function docsNow(){const out=[];out.push(['fam',null,famData()]);S.kids.forEach(k=>{out.push(['kid:'+k.id,k.id,kidData(k)]);(k.photos||[]).forEach(ph=>out.push(['ph:'+ph.id,ph.id,clone({...ph,k:k.id})]))});return out}
+function markSynced(){CL.last={};docsNow().forEach(([key,,data])=>CL.last[key]=JSON.stringify(data))}
+function pushAll(force){if(!CL.on||!CL.m||(!CL.ready&&force!==true))return;const {doc,writeBatch}=CL.m,F=doc(CL.db,'families',CL.fid),b=writeBatch(CL.db),now={};let n=0;
+docsNow().forEach(([key,id,data])=>{const j=JSON.stringify(data);now[key]=j;if(CL.last[key]===j)return;n++;
+if(key==='fam')b.set(F,data,{merge:true});else if(key.startsWith('kid:'))b.set(doc(F,'kids',id),data);else b.set(doc(F,'photos',id),data)});
+Object.keys(CL.last).forEach(key=>{if(key in now)return;const[t,id]=key.split(':');if(t==='kid'){b.delete(doc(F,'kids',id));n++}if(t==='ph'){b.delete(doc(F,'photos',id));n++}});
+CL.last=now;if(n)b.commit().catch(e=>{CL.status='error';CL.err=errMsg(e);rp()})}
+async function cloudInit(){if(!cfgOK()||CL.m)return;try{
+const [a,au,fs]=await Promise.all([import(FB+'firebase-app.js'),import(FB+'firebase-auth.js'),import(FB+'firebase-firestore.js')]);
+const app=a.initializeApp(window.SK_FIREBASE);CL.m={...a,...au,...fs};CL.auth=au.getAuth(app);
+try{CL.db=fs.initializeFirestore(app,{localCache:fs.persistentLocalCache({tabManager:fs.persistentMultipleTabManager()})})}catch(e){CL.db=fs.getFirestore(app)}
+au.onAuthStateChanged(CL.auth,u=>{CL.user=u;if(u)afterSignIn();else{stopSync();CL.status='off';rp()}});
+au.getRedirectResult(CL.auth).catch(e=>{CL.status='error';CL.err=errMsg(e);rp()});
+}catch(e){CL.m=null;CL.status='error';CL.err='Sign-in could not load. Check your internet connection.';rp()}}
+async function signIn(){await cloudInit();if(!CL.m){toast('Sign-in needs internet the first time');return}const pr=new CL.m.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});
+try{await CL.m.signInWithPopup(CL.auth,pr)}catch(e){if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment'].includes(e.code))CL.m.signInWithRedirect(CL.auth,pr);else if(!['auth/popup-closed-by-user','auth/cancelled-popup-request'].includes(e.code)){CL.status='error';CL.err=errMsg(e);rp()}}}
+async function signOutNow(){stopSync();CL.fid=null;CL.fam=null;lsSet('sk-cloud',null);try{await CL.m.signOut(CL.auth)}catch(e){}toast('Signed out. Data stays on this phone.');rp()}
+function stopSync(){CL.unsub.forEach(f=>{try{f()}catch(e){}});CL.unsub=[];CL.on=false;CL.ready=false}
+const isSample=()=>S.kids.every(k=>k.id==='k1'||k.id==='k2')&&!(S.custom||[]).length;
+async function afterSignIn(){const {doc,getDoc}=CL.m,known=lsGet('sk-cloud');CL.status='connecting';rp();
+try{const us=await getDoc(doc(CL.db,'users',CL.user.uid)),fid=us.exists()&&us.data().fid;
+if(!fid){CL.status='choose';rp();return}
+CL.fid=fid;if(known&&known.fid===fid||isSample())startSync();else{CL.status='conflict';rp()}}
+catch(e){if(known&&known.uid===CL.user.uid&&known.fid){CL.fid=known.fid;startSync()}else{CL.status='error';CL.err=errMsg(e);rp()}}}
+async function createFamily(){const {doc,collection,setDoc}=CL.m,uid=CL.user.uid,ref=doc(collection(CL.db,'families'));
+try{await setDoc(ref,{...famData(),owner:uid,members:[uid],names:{[uid]:CL.user.displayName||'Parent'},inviteCode:null,created:Date.now()});
+await setDoc(doc(CL.db,'users',uid),{fid:ref.id});CL.fid=ref.id;CL.last={fam:JSON.stringify(famData())};CL.on=true;pushAll(true);startSync();toast('Saved to your Google account')}catch(e){CL.status='error';CL.err=errMsg(e);rp()}}
+async function useLocal(){const {doc,collection,getDocs}=CL.m,F=doc(CL.db,'families',CL.fid);
+try{const [ks,ps]=await Promise.all([getDocs(collection(F,'kids')),getDocs(collection(F,'photos'))]);CL.last={};ks.forEach(d=>CL.last['kid:'+d.id]='x');ps.forEach(d=>CL.last['ph:'+d.id]='x');CL.on=true;pushAll(true);startSync(true)}catch(e){CL.status='error';CL.err=errMsg(e);rp()}}
+function startSync(keepLast){stopSync();const {doc,collection,onSnapshot,updateDoc}=CL.m,F=doc(CL.db,'families',CL.fid);
+CL.on=true;CL.ready=!!keepLast;CL.status='on';CL.err='';lsSet('sk-cloud',{uid:CL.user.uid,fid:CL.fid});if(!keepLast)CL.last=CL.last||{};
+let fam=null,kids=null,photos=null,named=false;const fail=e=>{CL.status='error';CL.err=errMsg(e);rp()};
+const go=()=>{if(fam&&kids&&photos)applyRemote(fam,kids,photos)};
+CL.unsub.push(onSnapshot(F,s=>{if(!s.exists()){fail({code:'not-found',message:'Family not found'});return}fam=s.data();CL.fam=fam;
+if(!named&&fam.names&&fam.names[CL.user.uid]!==(CL.user.displayName||'Parent')){named=true;updateDoc(F,{['names.'+CL.user.uid]:CL.user.displayName||'Parent'}).catch(()=>{})}go()},fail));
+CL.unsub.push(onSnapshot(collection(F,'kids'),s=>{kids=s.docs.map(d=>d.data());go()},fail));
+CL.unsub.push(onSnapshot(collection(F,'photos'),s=>{photos=s.docs.map(d=>d.data());go()},fail));rp()}
+function applyRemote(fam,kids,photos){const st=fam.settings||{};
+Object.assign(S,{pin:st.pin||S.pin,approve:st.approve!==undefined?st.approve:S.approve,limit:st.limit!==undefined?st.limit:S.limit,cur:st.cur||S.cur,faith:st.faith!==undefined?st.faith:S.faith,plan:st.plan||S.plan,rewards:fam.rewards||[],claims:fam.claims||[],custom:fam.custom||[]});
+const ord=fam.kidOrder||[],pos=id=>{const i=ord.indexOf(id);return i<0?999:i};
+S.kids=kids.slice().sort((a,b)=>pos(a.id)-pos(b.id)).map(k=>fx({...k,photos:photos.filter(f=>f.k===k.id).sort((a,b)=>(a.at||0)-(b.at||0)).map(f=>{const c={...f};delete c.k;return c})}));
+CL.ready=true;markSynced();try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}
+if(V.k&&!kid(V.k)){V.k=null;V.v='home'}if(V.pk&&!kid(V.pk))V.pk=null;
+const typing=document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+if(V.v!=='step'&&!ov.innerHTML&&!typing)softRender()}
+async function newInvite(){const {doc,setDoc,deleteDoc,updateDoc}=CL.m,A2='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',code=Array.from(crypto.getRandomValues(new Uint8Array(6)),x=>A2[x%32]).join('');
+try{if(CL.fam&&CL.fam.inviteCode)deleteDoc(doc(CL.db,'invites',CL.fam.inviteCode)).catch(()=>{});await setDoc(doc(CL.db,'invites',code),{fid:CL.fid,created:Date.now()});await updateDoc(doc(CL.db,'families',CL.fid),{inviteCode:code});toast('Invite code ready')}catch(e){CL.status='error';CL.err=errMsg(e);rp()}}
+async function joinFamily(code){code=(code||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==6){toast('The code has 6 letters and numbers');return}
+const {doc,getDoc,updateDoc,setDoc,arrayUnion}=CL.m;try{const inv=await getDoc(doc(CL.db,'invites',code));if(!inv.exists()){toast('That code was not found');return}
+const fid=inv.data().fid;await updateDoc(doc(CL.db,'families',fid),{members:arrayUnion(CL.user.uid),joinCode:code});await setDoc(doc(CL.db,'users',CL.user.uid),{fid});
+CL.fid=fid;CL.last={};startSync();toast('You joined the family')}catch(e){CL.status='error';CL.err=errMsg(e);rp()}}
+function cloudCard(){const H='<div class="card"><h3 style="font-size:22px">Google sign-in and sync</h3>';
+if(!cfgOK())return H+'<p class="note">Not set up yet. Add your Firebase settings to firebase-config.js, as the Phase 2 guide explains. Everything still works on this phone.</p></div>';
+const err=CL.err?`<p class="note" style="color:var(--coral);font-weight:800">${esc(CL.err)}</p>`:'';
+if(!CL.user)return H+`<p>Sign in with Google to keep your family’s progress safe in your account and use Skill Kids on more than one phone. Children never need an account.</p>${err}<button class="go" id="gIn">Sign in with Google</button></div>`;
+const who=`<p class="note">Signed in as <strong>${esc(CL.user.displayName||'')}</strong> ${esc(CL.user.email||'')}</p>`;
+if(CL.status==='connecting')return H+who+'<p>Connecting…</p></div>';
+if(CL.status==='choose')return H+who+`<p>Is this the first phone for your family?</p><button class="go" id="cCreate" style="width:100%">Yes: save this phone’s data to my account</button><label for="cCode">Or join another parent’s family with their 6-character code</label><div style="display:flex;gap:8px"><input type="text" id="cCode" maxlength="7" placeholder="e.g. K7M2QX" autocapitalize="characters"><button class="btn" id="cJoin">Join</button></div>${err}<button class="btn2" id="gOut" style="margin-top:12px">Sign out</button></div>`;
+if(CL.status==='conflict')return H+who+`<p>Your account already has family data, and this phone has its own data.</p><button class="go" id="cCloud" style="width:100%">Use the family data from my account (recommended)</button><button class="btn2" id="cLocal" style="width:100%;margin-top:8px">Replace my account’s data with this phone’s data</button>${err}</div>`;
+const fam=CL.fam||{},names=Object.values(fam.names||{}),on=navigator.onLine;
+const inv=prem()?(fam.inviteCode?`<p>Invite code: <strong style="font:800 26px 'Baloo 2',Nunito,sans-serif;letter-spacing:.08em">${esc(fam.inviteCode)}</strong></p><p class="note">The other parent installs Skill Kids, signs in with their own Google account and enters this code.</p><button class="btn2" id="cInv">Make a new code</button>`:'<button class="btn" id="cInv">Invite another parent</button>'):'<p class="note">Inviting a second parent is part of Premium.</p><button class="btn2" data-up="1">See Premium</button>';
+return H+who+`<p style="font-weight:800;color:${on&&CL.status==='on'?'var(--ok)':'var(--mute)'}">${CL.status==='on'?(on?'Synced with your account':'Offline: changes will sync when you are back online'):'Not syncing'}</p>${err}<p class="note">Parents in this family: ${names.map(esc).join(', ')||'1'}</p>${inv}<div><button class="btn2" id="gOut" style="margin-top:12px">Sign out</button></div></div>`}
+
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}queuePush()};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const cur=()=>{const c=CUR[S.cur]||CUR.NGN;return{s:c[1],d:c[2],coin:c[3],t:c[4]}};
@@ -243,7 +320,7 @@ while(set.size<4){const hh=Math.random()<.5?h:1+Math.floor(Math.random()*12),mm=
 A.h=h;A.m=m;A.ans=ans;A.o=[...set].sort(()=>Math.random()-.5)}
 
 function finish(){const k=fx(kid(V.k)),p=path(V.p),s=p.steps[V.s];
-if(A.photo){const lim=prem()?60:6;k.photos.push({p:p.id,s:V.s,img:A.photo,d:today(),t:s.t});while(k.photos.length>lim)k.photos.shift();A.photo=null}
+if(A.photo){const lim=prem()?60:6;k.photos.push({id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:Date.now(),p:p.id,s:V.s,img:A.photo,d:today(),t:s.t});while(k.photos.length>lim)k.photos.shift();A.photo=null}
 if(s.type==='do'&&S.approve){if(!pend(k,p.id,V.s))k.pending.push({p:p.id,s:V.s});save();celebrate(k,null,'Sent to a grown-up to check. Your star arrives when they approve.');return}
 const nb=markDone(k,p.id,V.s);celebrate(k,nb,'You earned a star!')}
 function markDone(k,pid,i){const before=badgeList(k).filter(b=>b.on).map(b=>b.n);k.done[pid]=k.done[pid]||[];if(!k.done[pid].includes(i)){k.done[pid].push(i);k.stars++}k.pending=k.pending.filter(x=>!(x.p===pid&&x.s===i));save();return badgeList(k).filter(b=>b.on&&!before.includes(b.n))}
@@ -270,7 +347,7 @@ if(t==='rewards'){const open=S.claims.filter(c=>c.st==='asked'),done=S.claims.fi
 if(t==='assign'){const k=kid(pk);h+=`<div class="tabs" style="margin-top:16px">${S.kids.map(x=>`<button class="${x.id===pk?'on':''}" data-pk="${x.id}">${esc(x.name)}</button>`).join('')}</div>${k?`<div class="top" style="margin-top:12px"><button class="btn" data-autoa="${k.id}">Tick all paths right for ${esc(k.name)}'s age</button>${prem()?'':'<button class="btn2" data-up="1">Unlock all paths</button>'}</div><p class="note">${esc(k.name)} is ${esc(k.age)}: ${LV[lvl(k)]}. Activities adjust to this level.</p>`:''}${k?vc().map(c=>`<div class="sec"><h3 style="color:${c.c};font-size:22px">${c.n}</h3>${all().filter(p=>p.cat===c.id).map(p=>`<label class="chk" style="font-weight:600;margin:0"><input type="checkbox" data-as="${p.id}" ${k.assigned.includes(p.id)&&ok(p)?'checked':''} ${ok(p)?'':'disabled'}><span><strong>${esc(p.title)}</strong>${p.custom?' <span class="tag" style="background:#555">your path</span>':''}${ok(p)?'':' <span class="tag" style="background:#1d1b2c">Premium</span>'} <span class="tag" style="background:${fit(k,p)==='fits'?'var(--ok)':'#8a8496'}">${FIT[fit(k,p)]}</span><br><span class="note">Ages ${esc(p.age)} · ${p.steps.length} steps: ${p.steps.map(s=>esc(s.t)).join(' → ')}</span></span></label>`).join('')}</div>`).join(''):'<p>Add a child first.</p>'}`}
 if(t==='create')h+=`<form class="card sec" id="cf" style="max-width:640px"><p>Build your own path of real-life tasks. Each line becomes one stepping stone that your child marks as done and you approve.</p><label for="cT">Path title</label><input type="text" id="cT" required maxlength="60" placeholder="e.g. Getting ready for church"><label for="cC">Skill area</label><select id="cC">${vc().map(c=>`<option value="${c.id}">${c.n}</option>`).join('')}</select><label for="cA">Ages</label><input type="text" id="cA" maxlength="10" placeholder="e.g. 6–10"><label for="cS">Steps (one per line)</label><textarea id="cS" rows="6" required placeholder="Iron your Sunday clothes&#10;Polish your shoes&#10;Find your Bible and offering"></textarea><button class="go" style="margin-top:14px">Save path</button></form>
 ${S.custom.length?`<div class="card sec"><h3 style="font-size:22px">Your paths</h3>${S.custom.map(p=>`<div class="row"><span><strong>${esc(p.title)}</strong> <span class="note">${p.steps.length} steps</span></span><button class="btn2" data-delp="${p.id}">Delete</button></div>`).join('')}</div>`:''}`;
-if(t==='settings')h+=`<div class="grid sec"><div class="card"><h3 style="font-size:22px">Your plan: ${prem()?'Premium':'Free'}</h3><p class="note">${prem()?'All paths, level controls and unlimited children are unlocked.':`Free: up to ${FREE.kids} children, ${P.filter(p=>!p.prem).length} starter paths and ${FREE.custom} paths of your own. Levels are set automatically from age.`}</p>${prem()?'<button class="btn2" data-free="1">Switch back to Free (test)</button>':'<button class="go" data-up="1">See Premium</button>'}</div><div class="card"><h3 style="font-size:22px">Children</h3>${S.kids.map(k=>`<div class="row"><div class="top">${av(k,40)}<span><strong>${esc(k.name)}</strong> <span class="note">age ${esc(k.age)}</span></span></div><button class="btn2" data-delk="${k.id}">Remove</button></div>`).join('')}
+if(t==='settings')h+=`<div class="grid sec">${cloudCard()}<div class="card"><h3 style="font-size:22px">Your plan: ${prem()?'Premium':'Free'}</h3><p class="note">${prem()?'All paths, level controls and unlimited children are unlocked.':`Free: up to ${FREE.kids} children, ${P.filter(p=>!p.prem).length} starter paths and ${FREE.custom} paths of your own. Levels are set automatically from age.`}</p>${prem()?'<button class="btn2" data-free="1">Switch back to Free (test)</button>':'<button class="go" data-up="1">See Premium</button>'}</div><div class="card"><h3 style="font-size:22px">Children</h3>${S.kids.map(k=>`<div class="row"><div class="top">${av(k,40)}<span><strong>${esc(k.name)}</strong> <span class="note">age ${esc(k.age)}</span></span></div><button class="btn2" data-delk="${k.id}">Remove</button></div>`).join('')}
 <form id="kf"><label for="kN">Add a child</label><input type="text" id="kN" maxlength="20" placeholder="First name" required><label for="kA">Age</label><input type="number" id="kA" min="3" max="16" value="7"><button class="go" style="margin-top:12px">Add child</button></form></div>
 <div class="card"><h3 style="font-size:22px">Safety and rules</h3><label class="chk" style="margin:0"><input type="checkbox" id="sAp" ${S.approve?'checked':''}><span>Real-life tasks need my approval before a star is given</span></label>
 <label class="chk" style="margin:0"><input type="checkbox" id="sF" ${faith()?'checked':''}><span>Show faith paths (Bible knowledge)</span></label><label for="sC">Currency for money games</label><select id="sC">${Object.entries(CUR).map(([k,v])=>`<option value="${k}" ${k===(S.cur||'NGN')?'selected':''}>${esc(v[0])}</option>`).join('')}</select>
@@ -307,6 +384,13 @@ else if(d.up)upsell();
 else if(d.trial){S.plan='premium';save();toast('Premium is on (test only)');render()}
 else if(d.free){S.plan='free';save();render()}
 else if(d.autoa){autoAssign(kid(d.autoa));save();toast('Age-right paths ticked');render()}
+else if(b.id==='gIn')signIn();
+else if(b.id==='gOut')signOutNow();
+else if(b.id==='cCreate')createFamily();
+else if(b.id==='cJoin')joinFamily(document.getElementById('cCode').value);
+else if(b.id==='cCloud'){CL.last={};startSync()}
+else if(b.id==='cLocal')confirmBox('Replace all family data in your Google account with this phone’s data?',useLocal);
+else if(b.id==='cInv')newInvite();
 else if(d.v){V.v=d.v;render()}
 else if(d.buy){const k=fx(kid(V.k)),it=ITEMS.find(x=>x.id===d.buy);if(k.owned.includes(it.id))k.eq[it.slot]=k.eq[it.slot]===it.id?null:it.id;else if(bal(k)>=it.c){k.spent+=it.c;k.owned.push(it.id);k.eq[it.slot]=it.id;toast('You got the '+it.n+'!')}save();render()}
 else if(d.ask){const k=fx(kid(V.k)),r=S.rewards.find(x=>x.id===d.ask);confirmBox(`Spend ${r.c} stars on “${r.n}”?`,()=>{if(bal(k)<r.c)return;k.spent+=r.c;S.claims.push({id:'c'+Date.now(),k:k.id,n:r.n,c:r.c,st:'asked'});save();render();toast('Sent to your grown-up!')})}
@@ -324,12 +408,12 @@ else if(d.delk){confirmBox(`Remove ${kid(d.delk).name} and their progress?`,()=>
 else if(b.id==='sSave'){S.approve=document.getElementById('sAp').checked;S.faith=document.getElementById('sF').checked;S.cur=document.getElementById('sC').value;S.limit=Math.max(0,+document.getElementById('sL').value||0);const np=document.getElementById('sP').value;if(np){if(/^\d{4}$/.test(np))S.pin=np;else{toast('PIN must be 4 digits');return}}save();toast('Settings saved')}
 else if(b.id==='instBtn'){if(window.__ip){window.__ip.prompt();window.__ip.userChoice.finally(()=>{window.__ip=null;b.hidden=true})}}
 else if(b.id==='bkDl'){try{const bl=new Blob([JSON.stringify(S)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='skill-kids-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Backup downloaded')}catch(err){toast('Download is not allowed here')}}
-else if(b.id==='reset')confirmBox('Erase all children, progress and your paths?',()=>{S=seed();save();V.v='home';render()});
+else if(b.id==='reset')confirmBox(CL.on?'Erase all children, progress and your paths, on this phone AND in your Google account for every phone?':'Erase all children, progress and your paths?',()=>{S=seed();save();V.v='home';render()});
 else if(d.yes){const f=window.__cf;ov.innerHTML='';f&&f()}
 else if(d.nope)ov.innerHTML='';});
 function upsell(why){ov.innerHTML=`<div class="ov"><div class="ovc" style="text-align:start"><h2 style="font-size:32px">Skill Kids Premium</h2>${why?`<p><strong>${esc(why)}</strong></p>`:''}<p>One family plan unlocks:</p><ul style="padding-left:20px;margin:0">${['Unlimited children','The full path library, with new paths every month','Set each child’s level yourself, with level-up suggestions','Unlimited paths of your own, plus your own quiz questions','Sync across devices and add a second parent','Photo proof for real-life tasks','Weekly progress report and certificates','Extra badges, avatars and themes'].map(x=>`<li>${x}</li>`).join('')}</ul><div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap"><button class="go" data-trial="1">Start 7-day free trial</button><button class="btn2" data-nope="1">Not now</button></div><p class="note">Test version: this switches Premium on so you can try it. No payment is taken. Real payments will go through Google Play.</p></div></div>`}
 function confirmBox(msg,f){window.__cf=f;ov.innerHTML=`<div class="ov"><div class="ovc"><p class="big">${esc(msg)}</p><div style="display:flex;gap:10px;justify-content:center"><button class="go" data-yes="1">Yes</button><button class="btn2" data-nope="1">Cancel</button></div></div></div>`}
-document.addEventListener('change',e=>{if(e.target.id==='bkUp'){const f=e.target.files[0];if(!f)return;f.text().then(t=>{const x=JSON.parse(t);if(!x||!Array.isArray(x.kids))throw 0;confirmBox('Replace everything on this phone with the backup from '+(f.name||'file')+'?',()=>{S=x;S.kids.forEach(fx);S.rewards=S.rewards||[];S.claims=S.claims||[];save();V.v='home';render();toast('Backup restored')})}).catch(()=>toast('That file is not a Skill Kids backup'));e.target.value='';return}if(e.target.id==='ph'){const f=e.target.files[0];if(!f)return;const url=URL.createObjectURL(f),im=new Image();im.onload=()=>{const r=Math.min(1,320/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*r);cv.height=Math.round(im.height*r);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);A.photo=cv.toDataURL('image/jpeg',.7);URL.revokeObjectURL(url);const pv=document.getElementById('phPrev');if(pv)pv.innerHTML=`<img src="${A.photo}" alt="Your photo" style="max-width:200px;border-radius:14px">`};im.onerror=()=>toast('That photo could not be opened');im.src=url;return}const a=e.target.dataset.as;if(a){const k=kid(V.pk);k.assigned=e.target.checked?[...k.assigned,a]:k.assigned.filter(x=>x!==a);save()}});
+document.addEventListener('change',e=>{if(e.target.id==='bkUp'){const f=e.target.files[0];if(!f)return;f.text().then(t=>{const x=JSON.parse(t);if(!x||!Array.isArray(x.kids))throw 0;confirmBox((CL.on?'Replace everything, in your Google account too, with the backup from ':'Replace everything on this phone with the backup from ')+(f.name||'file')+'?',()=>{S=x;S.kids.forEach(fx);S.rewards=S.rewards||[];S.claims=S.claims||[];save();V.v='home';render();toast('Backup restored')})}).catch(()=>toast('That file is not a Skill Kids backup'));e.target.value='';return}if(e.target.id==='ph'){const f=e.target.files[0];if(!f)return;const url=URL.createObjectURL(f),im=new Image();im.onload=()=>{const r=Math.min(1,320/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*r);cv.height=Math.round(im.height*r);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);A.photo=cv.toDataURL('image/jpeg',.7);URL.revokeObjectURL(url);const pv=document.getElementById('phPrev');if(pv)pv.innerHTML=`<img src="${A.photo}" alt="Your photo" style="max-width:200px;border-radius:14px">`};im.onerror=()=>toast('That photo could not be opened');im.src=url;return}const a=e.target.dataset.as;if(a){const k=kid(V.pk);k.assigned=e.target.checked?[...k.assigned,a]:k.assigned.filter(x=>x!==a);save()}});
 document.addEventListener('input',e=>{if(e.target.id==='ty'&&!A.t0)A.t0=Date.now()});
 document.addEventListener('submit',e=>{e.preventDefault();
 if(e.target.id==='gf'){const k=kid(V.k),v=document.getElementById('gN').value.trim();if(v)k.gn=v;save();render();return}
@@ -341,6 +425,8 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__ip=e;cons
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(err){}
 render();
+if(cfgOK())cloudInit();
+addEventListener('online',()=>{if(cfgOK()&&!CL.m)cloudInit();rp()});addEventListener('offline',rp);
 }
 </script>
 </body>
