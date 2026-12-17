@@ -8,5 +8,6 @@ window.SK_FIREBASE = {
   projectId: "skill-kids-b7a91",
   storageBucket: "skill-kids-b7a91.firebasestorage.app",
   messagingSenderId: "785909850895",
-  appId: "1:785909850895:web:7eb9aea761bdb0e197547a"
+  appId: "1:785909850895:web:7eb9aea761bdb0e197547a",
+  googleClientId: "785909850895-st6en5k5blf0pvdt85eed7tu88ssr7ln.apps.googleusercontent.com"
 };
