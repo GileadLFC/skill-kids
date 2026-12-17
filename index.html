@@ -166,7 +166,7 @@ const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const clone=o=>JSON.parse(JSON.stringify(o));
 function rp(){if(V.v==='parent'&&!ov.innerHTML)softRender()}
 function softRender(){const y=window.scrollY;render();window.scrollTo(0,y)}
-function errMsg(e){const c=(e&&e.code)||'';return {'permission-denied':'Permission denied. Publish the security rules (Phase 2 guide, step 5).','auth/unauthorized-domain':'This web address is not allowed yet. Add it under Authentication, Settings, Authorized domains.','auth/network-request-failed':'No internet connection.','auth/invalid-credential':'Google sign-in was refused. Check the googleClientId line in firebase-config.js.','auth/operation-not-allowed':'Google sign-in is not switched on in Firebase Authentication.','unavailable':'Offline. Changes will sync when you are back online.'}[c]||('Something went wrong ('+(c||(e&&e.message)||'error')+').')}
+function errMsg(e){const c=(e&&e.code)||'';return {'permission-denied':'Permission denied. Publish the security rules (Phase 2 guide, step 5).','auth/unauthorized-domain':'This web address is not allowed yet. Add it under Authentication, Settings, Authorized domains.','auth/network-request-failed':'No internet connection.','sk/load-timeout':'The sign-in system took too long to load. Check your internet and try again.','sk/signin-timeout':'Firebase took too long to sign you in. Check your internet and try again.','sk/db-timeout':'Could not reach the database. Check that Firestore Database has been created and the rules published (Phase 2 guide, step 5).','auth/api-key-not-valid':'The apiKey in firebase-config.js is not right. Copy it again from Firebase.','auth/invalid-api-key':'The apiKey in firebase-config.js is not right. Copy it again from Firebase.','auth/invalid-credential':'Google sign-in was refused. Check the googleClientId line in firebase-config.js.','auth/operation-not-allowed':'Google sign-in is not switched on in Firebase Authentication.','unavailable':'Offline. Changes will sync when you are back online.'}[c]||('Something went wrong ('+(c||(e&&e.message)||'error')+').')}
 function queuePush(){if(!CL.on)return;clearTimeout(CL.timer);CL.timer=setTimeout(pushAll,600)}
 const famData=()=>clone({settings:{pin:S.pin,approve:S.approve,limit:S.limit,cur:S.cur||'NGN',faith:faith(),plan:S.plan||'free'},rewards:S.rewards||[],claims:(S.claims||[]).slice(-100),custom:S.custom||[],kidOrder:S.kids.map(k=>k.id)});
 const kidData=k=>{const o=clone(k);delete o.photos;return o};
@@ -180,22 +180,23 @@ CL.last=now;if(n)b.commit().catch(e=>{CL.status='error';CL.err=errMsg(e);rp()})}
 function cloudInit(){if(!cfgOK())return Promise.resolve();CL.p=CL.p||loadFirebase();return CL.p}
 async function loadFirebase(){try{
 const [a,au,fs]=await Promise.all([import(FB+'firebase-app.js'),import(FB+'firebase-auth.js'),import(FB+'firebase-firestore.js')]);
-const app=a.initializeApp(window.SK_FIREBASE);CL.m={...a,...au,...fs};CL.auth=au.getAuth(app);
+const app=a.initializeApp(window.SK_FIREBASE);CL.m={...a,...au,...fs};
+try{CL.auth=au.initializeAuth(app,{persistence:[au.indexedDBLocalPersistence,au.browserLocalPersistence]})}catch(e){CL.auth=au.getAuth(app)}
 try{CL.db=fs.initializeFirestore(app,{localCache:fs.persistentLocalCache({tabManager:fs.persistentMultipleTabManager()})})}catch(e){CL.db=fs.getFirestore(app)}
 au.onAuthStateChanged(CL.auth,u=>{CL.user=u;if(u)afterSignIn();else{stopSync();CL.status='off';rp()}});
-au.getRedirectResult(CL.auth).catch(e=>{CL.status='error';CL.err=errMsg(e);rp()});
+if(!gcid())au.getRedirectResult(CL.auth,au.browserPopupRedirectResolver).catch(e=>{CL.status='error';CL.err=errMsg(e);rp()});
 rp()}catch(e){CL.m=null;CL.p=null;CL.status='error';CL.err='Sign-in could not load ('+((e&&(e.code||e.message))||'error')+'). Check your internet connection and try again.';rp()}}
 async function signIn(redirect){CL.err='';if(!CL.m){toast('Getting sign-in ready…');await cloudInit();if(CL.m)toast('Ready. Tap Sign in with Google again.');else toast('Sign-in could not load. Check your internet.');rp();return}
 const pr=new CL.m.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});
-if(redirect){toast('Opening Google…');try{await CL.m.signInWithRedirect(CL.auth,pr)}catch(e){CL.status='error';CL.err=errMsg(e);rp()}return}
+if(redirect){toast('Opening Google…');try{await CL.m.signInWithRedirect(CL.auth,pr,CL.m.browserPopupRedirectResolver)}catch(e){CL.status='error';CL.err=errMsg(e);rp()}return}
 toast('Opening Google sign-in…');
-try{await CL.m.signInWithPopup(CL.auth,pr)}catch(e){const c=e&&e.code;CL.status='error';CL.alt=true;
+try{await CL.m.signInWithPopup(CL.auth,pr,CL.m.browserPopupRedirectResolver)}catch(e){const c=e&&e.code;CL.status='error';CL.alt=true;
 CL.err=c==='auth/popup-blocked'?'The phone blocked the Google window. Allow pop-ups for this site, or tap “Sign in another way”.':['auth/popup-closed-by-user','auth/cancelled-popup-request'].includes(c)?'The Google window closed before sign-in finished. Try again, or tap “Sign in another way”.':errMsg(e);rp()}}
 async function signOutNow(){try{window.google&&google.accounts&&google.accounts.id.disableAutoSelect()}catch(e){}stopSync();CL.fid=null;CL.fam=null;lsSet('sk-cloud',null);try{await CL.m.signOut(CL.auth)}catch(e){}toast('Signed out. Data stays on this phone.');rp()}
 function stopSync(){CL.unsub.forEach(f=>{try{f()}catch(e){}});CL.unsub=[];CL.on=false;CL.ready=false}
 const isSample=()=>S.kids.every(k=>k.id==='k1'||k.id==='k2')&&!(S.custom||[]).length;
 async function afterSignIn(){const {doc,getDoc}=CL.m,known=lsGet('sk-cloud');CL.status='connecting';rp();
-try{const us=await getDoc(doc(CL.db,'users',CL.user.uid)),fid=us.exists()&&us.data().fid;
+try{const us=await within(getDoc(doc(CL.db,'users',CL.user.uid)),25000,'sk/db-timeout'),fid=us.exists()&&us.data().fid;
 if(!fid){CL.status='choose';rp();return}
 CL.fid=fid;if(known&&known.fid===fid||isSample())startSync();else{CL.status='conflict';rp()}}
 catch(e){if(known&&known.uid===CL.user.uid&&known.fid){CL.fid=known.fid;startSync()}else{CL.status='error';CL.err=errMsg(e);rp()}}}
@@ -232,7 +233,8 @@ const gcid=()=>{const c=window.SK_FIREBASE||{};return c.googleClientId&&!/PASTE/
 let gsiP=null,gsiInit=false;
 function loadGsi(){if(!gsiP)gsiP=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.async=true;sc.onload=()=>window.google&&google.accounts?res():rej(new Error('gsi'));sc.onerror=()=>{gsiP=null;rej(new Error('gsi'))};document.head.appendChild(sc)});return gsiP}
 async function gsiReady(){await loadGsi();if(!gsiInit){google.accounts.id.initialize({client_id:gcid(),callback:onGsi,use_fedcm_for_prompt:true,use_fedcm_for_button:true,ux_mode:'popup',auto_select:false,cancel_on_tap_outside:true,context:'signin',itp_support:true});gsiInit=true}}
-async function onGsi(r){CL.err='';CL.gotCred=true;CL.diag='Google confirmed your account. Connecting to Skill Kids…';rp();try{await cloudInit();if(!CL.m)throw{code:'auth/network-request-failed'};await CL.m.signInWithCredential(CL.auth,CL.m.GoogleAuthProvider.credential(r.credential));CL.diag='';toast('Signed in')}catch(e){CL.diag='';CL.status='error';CL.err=errMsg(e);rp()}}
+const within=(pr,ms,code)=>Promise.race([pr,new Promise((_,rej)=>setTimeout(()=>rej({code}),ms))]);
+async function onGsi(r){CL.err='';CL.gotCred=true;CL.diag='Google confirmed your account. Loading sign-in…';rp();try{await within(cloudInit(),30000,'sk/load-timeout');if(!CL.m)throw{code:'auth/network-request-failed'};CL.diag='Signing in to Skill Kids…';rp();await within(CL.m.signInWithCredential(CL.auth,CL.m.GoogleAuthProvider.credential(r.credential)),30000,'sk/signin-timeout');CL.diag='';toast('Signed in')}catch(e){CL.diag='';CL.status='error';CL.err=errMsg(e);rp()}}
 function drawGsi(){const el=document.getElementById('gsiBtn');if(!el||!gcid())return;gsiReady().then(()=>{if(!el.isConnected)return;el.innerHTML='';google.accounts.id.renderButton(el,{type:'standard',theme:'filled_blue',size:'large',text:'signin_with',shape:'pill',logo_alignment:'left',width:Math.max(200,Math.min(340,el.clientWidth||300))})}).catch(()=>{if(el.isConnected)el.innerHTML='<p class="note">Google sign-in could not load. Check your internet connection and reopen this page.</p>'})}
 const GSI_HELP='Google did not hand the sign-in back to Skill Kids. Check that https://gileadlfc.github.io is saved under Authorized JavaScript origins for the Web client in Google Cloud, with no slash at the end. Google can take from a few minutes to a few hours to apply it.';
 function gsiPrompt(){CL.gotCred=false;toast('Choose your account in the window at the bottom of the screen');gsiReady().then(()=>google.accounts.id.prompt(n=>{try{
