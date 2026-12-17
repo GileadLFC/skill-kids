@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffc531">
+<meta name="description" content="Kid-safe structured learning hub: parents assign skill paths, children earn stars and badges.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Skill Kids</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15131d);--ink:light-dark(#1d1b2c,#f4f1ea);--card:light-dark(#fff,#211d2e);--soft:light-dark(#fff6d9,#2a2438);--line:light-dark(#ece4d4,#383150);--mute:light-dark(#625c70,#b3abc4);--sun:#ffc531;--sunink:#1d1b2c;--coral:#ff5a5f;--sky:#2f80ed;--ok:#1f9d5b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:14px;border:0;padding:10px 18px;font-weight:800}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.btn{background:var(--ink);color:var(--bg)}.btn2{background:var(--soft);color:var(--ink);border:2px solid var(--line)}.go{background:var(--coral);color:#fff}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--sun);color:var(--sunink);position:relative;overflow:hidden}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:14px;position:relative;z-index:1;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px}.logo h1{font-size:34px}.logo small{display:block;font-weight:800;font-size:13px;opacity:.75}
+header .path{position:absolute;right:-20px;top:0;height:100%;width:340px;opacity:.35;pointer-events:none}
+.mode{background:var(--sunink);color:var(--sun)}
+</style>
+<header>
+<svg class="path" viewBox="0 0 340 90" aria-hidden="true"><path d="M0 80 C80 80 70 15 150 20 S250 85 340 10" fill="none" stroke="#1d1b2c" stroke-width="10" stroke-dasharray="2 18" stroke-linecap="round"/></svg>
+<div class="wrap">
+<div class="logo"><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="21" fill="#1d1b2c"/><circle cx="13" cy="29" r="4" fill="#ffc531"/><circle cx="22" cy="20" r="4" fill="#ffc531"/><circle cx="31" cy="12" r="4" fill="#ff5a5f"/></svg><div><h1>Skill Kids</h1><small>Kid-safe structured learning hub</small></div></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="mode" id="instBtn" hidden>Install app</button><button class="btn2" id="homeBtn" style="background:#fff;color:#1d1b2c;border-color:#1d1b2c">Learners</button><button class="mode" id="parentBtn">Parent area</button></div>
+</div>
+</header>
+
+<style>
+main{padding-block:22px 60px;min-height:70vh}
+.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px;align-items:center}
+.hero h2{font-size:clamp(34px,6vw,52px)}
+.kids{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:18px}
+.kidbtn{background:var(--card);border:3px solid var(--line);border-radius:22px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--ink)}
+.kidbtn:hover{border-color:var(--ink)}
+.av{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;font:800 32px "Baloo 2",sans-serif;color:#fff}
+.note{font-size:13px;color:var(--mute)}
+.sec{margin-top:28px}.sec h3{font-size:26px;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px}
+.pcard{text-align:start;display:block;width:100%;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px;color:var(--ink);font-weight:600}
+.pcard:hover{border-color:var(--ink)}
+.tag{display:inline-block;font-size:13px;font-weight:800;padding:2px 10px;border-radius:99px;color:#fff}
+.bar{height:12px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;border-radius:99px}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.stat{background:var(--soft);border-radius:16px;padding:8px 14px;font-weight:800}
+.stat b{font:800 26px "Baloo 2",sans-serif;display:block;line-height:1}
+.badges{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px}
+.badge{flex:none;width:92px;text-align:center;font-size:13px;font-weight:800}
+.badge.off{opacity:.3;filter:grayscale(1)}
+.stones{position:relative;margin-top:16px;max-width:620px}
+.stone{display:flex;align-items:center;gap:14px;margin-bottom:14px;text-align:start;background:none;padding:0;color:var(--ink);width:100%}
+.stone .dot{flex:none;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font:800 24px "Baloo 2",sans-serif;border:4px solid var(--line);background:var(--card)}
+.stone.done .dot{color:#fff}.stone.next .dot{border-color:var(--coral);animation:pulse 1.6s infinite}
+.stone.lock{opacity:.45;cursor:not-allowed}
+.stone span{font-weight:800}.stone small{display:block;font-weight:600;color:var(--mute)}
+@keyframes pulse{50%{transform:scale(1.08)}}
+.act{max-width:720px;margin:0 auto}.act h2{font-size:clamp(28px,5vw,40px);margin:10px 0}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;margin-top:14px}
+.opt{background:var(--card);border:3px solid var(--line);color:var(--ink);font-size:18px;padding:14px}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--card))}.opt.wrong{border-color:var(--coral);animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.big{font:800 22px/1.35 "Baloo 2",sans-serif;background:var(--soft);border-radius:20px;padding:20px}
+.notes{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.note-n{background:#2e9e6a;color:#fff;min-width:84px;font-size:18px}.note-n.c{background:#b07d1c;border-radius:50%;min-width:64px;height:64px}
+.tray{min-height:70px;border:3px dashed var(--line);border-radius:18px;padding:10px;display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;align-items:center}
+textarea,input[type=text],input[type=number],select{width:100%;padding:12px;border-radius:14px;border:2px solid var(--line);background:var(--card)}
+.typing{font:600 22px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.02em}
+.ov{position:fixed;inset:0;background:rgb(0 0 0/.55);display:grid;place-items:center;padding:16px;z-index:9}
+.ovc{background:var(--card);border-radius:26px;padding:24px;max-width:420px;width:100%;text-align:center;position:relative;overflow:hidden}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}.keys button{font-size:22px;background:var(--soft);color:var(--ink)}
+.pins{display:flex;justify-content:center;gap:12px;margin-top:10px}.pins i{width:18px;height:18px;border-radius:50%;border:3px solid var(--ink)}.pins i.f{background:var(--ink)}
+.conf i{position:absolute;top:-10px;width:10px;height:14px;border-radius:3px;animation:fall 1.8s ease-in forwards}
+@keyframes fall{to{transform:translateY(460px) rotate(540deg)}}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-top:10px}.tabs button{flex:none;background:var(--soft);color:var(--ink)}.tabs button.on{background:var(--ink);color:var(--bg)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}.chk input{width:24px;height:24px;flex:none;margin-top:2px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:800;z-index:10}
+label{font-weight:800;display:block;margin-top:12px}
+button:disabled{opacity:.5;cursor:not-allowed}
+.guide{display:flex;align-items:flex-end;gap:10px}.bub{background:var(--soft);border-radius:20px 20px 20px 4px;padding:12px 16px;font-weight:800;margin:0;flex:1;max-width:560px}
+.dance{display:inline-block;animation:dance .8s ease-in-out infinite}@keyframes dance{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg) translateY(-8px)}}
+.sur{background:color-mix(in srgb,var(--sky) 14%,var(--card));border:0}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.photos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:16px;display:block}
+</style>
+<main class="wrap" id="app"></main>
+<div id="ov"></div>
+
+<script>
+{
+const K='skillpath-v1';
+const CATS=[
+{id:'life',n:'Life skills',c:'#e8742c'},{id:'acad',n:'Academic & thinking',c:'#2f80ed'},
+{id:'comm',n:'Communication & language',c:'#8a4fd1'},{id:'stem',n:'STEM & digital',c:'#0a9396'},
+{id:'crea',n:'Creative, physical & character',c:'#e2457a'},{id:'bible',n:'Bible knowledge',c:'#a8741a'}];
+const D=(t,tip)=>({type:'do',t,tip}),Q=(t,qs)=>({type:'quiz',t,qs}),C=(t,mode)=>({type:'clock',t,mode}),T=(t,text)=>({type:'type',t,text}),M=(t,lv)=>({type:'money',t,lv});
+const CUR={NGN:['₦ Naira','₦',[5,10,20,50,100,200,500,1000],20,[[70,150,350],[250,520]]],USD:['$ US dollar','$',[1,5,10,20,50,100],0,[[7,16,35],[26,58]]],GBP:['£ Pound sterling','£',[1,2,5,10,20,50],2,[[7,15,35],[26,48]]],EUR:['€ Euro','€',[1,2,5,10,20,50],2,[[7,15,35],[26,48]]],KES:['KSh Kenyan shilling','KSh ',[5,10,20,50,100,200,500,1000],20,[[70,150,350],[250,520]]],GHS:['GH₵ Ghana cedi','GH₵',[1,2,5,10,20,50],2,[[7,15,35],[26,48]]],ZAR:['R South African rand','R',[1,2,5,10,20,50,100],5,[[7,15,35],[26,48]]],INR:['₹ Indian rupee','₹',[1,2,5,10,20,50,100,500],10,[[70,150,350],[250,520]]],CAD:['$ Canadian dollar','$',[1,2,5,10,20,50],2,[[7,15,35],[26,48]]],AUD:['$ Australian dollar','$',[1,2,5,10,20,50],2,[[7,15,35],[26,48]]]};
+const P=[
+{id:'morning',cat:'life',title:'My morning routine',age:'4–8',steps:[D('Brush your teeth for two minutes','Top, bottom, front and back.'),D('Make your bed neatly','Pull the sheet flat and put the pillow at the top.'),D('Get dressed all by yourself','Lay out clothes the night before.'),D('Pack your school bag','Check books, pencil case and water bottle.'),D('Greet everyone at home politely','Say good morning with a smile.')]},
+{id:'kitchen',prem:true,cat:'life',title:'Kitchen helper',age:'6–10',steps:[D('Wash your hands with soap for 20 seconds','Sing a short song while you scrub.'),Q('Kitchen safety',[['A pot handle is sticking out from the cooker. What should you do?',['Leave it','Turn it inwards or call an adult','Pull the pot down'],1],['Which of these is safe to touch?',['A hot iron','A sharp knife blade','A clean dry plate'],2]]),D('Set the table for the family','Plates, cups, spoons. Count how many people first.'),D('Make a simple sandwich with an adult nearby','Use a blunt knife for spreading.'),D('Clean up: wipe the table and put things away','Leave the kitchen tidier than you found it.')]},
+{id:'naira',cat:'life',title:'Money basics',age:'6–11',steps:[Q('Which is more?',[['Which is more money?',['¤50','¤200','¤20'],1],['¤100 + ¤100 makes…',['¤150','¤200','¤1,000'],1]]),M('Make the exact amount',0),Q('Needs and wants',[['Which is a NEED?',['Food','A new toy','Sweets'],0],['You have ¤200. A snack costs ¤150. How much is left?',['¤50','¤100','¤150'],0]]),M('Pay for these items',1),D('Start a savings tin and add coins this week','Write the date and amount on a small card each time.')]},
+{id:'clock',cat:'acad',title:'Telling the time',age:'5–9',steps:[Q('Clock hands',[['The SHORT hand shows the…',['Minutes','Hour','Seconds'],1],['How many minutes are in one hour?',['30','60','100'],1]]),C("Read o'clock times",'hour'),C('Read half past times','half'),C('Read quarter past and quarter to','quarter'),C('Read any five-minute time','five')]},
+{id:'tables',prem:true,cat:'acad',title:'Times tables 2 to 5',age:'6–9',steps:[Q('Twos',[['2 × 6 =',['10','12','14'],1],['2 × 9 =',['18','16','19'],0]]),Q('Threes',[['3 × 4 =',['7','12','14'],1],['3 × 7 =',['21','24','18'],0]]),Q('Fours and fives',[['4 × 5 =',['20','25','9'],0],['5 × 8 =',['35','45','40'],2]])]},
+{id:'logic',cat:'acad',title:'Pattern and logic puzzles',age:'6–12',steps:[Q('What comes next?',[['2, 4, 6, 8, …',['9','10','12'],1],['Red, blue, red, blue, …',['Red','Blue','Green'],0]]),Q('Odd one out',[['Which does NOT belong? Apple, mango, carrot, orange',['Apple','Carrot','Orange'],1],['Which does NOT belong? Square, circle, triangle, banana',['Circle','Banana','Square'],1]]),Q('Think it through',[['Ada is taller than Tobi. Tobi is taller than Femi. Who is shortest?',['Ada','Tobi','Femi'],2],['1, 3, 6, 10, …',['13','14','15'],2]])]},
+{id:'polite',cat:'comm',title:'Polite conversations',age:'5–10',steps:[Q('Kind words',[['Someone gives you a gift. You say…',['Give me more','Thank you very much','Nothing'],1],['You want to pass someone. You say…',['Excuse me, please','Move!','Push past'],0]]),D('Welcome a visitor at home','Stand, greet them, and offer them a seat.'),D('Answer a phone call properly','"Hello, this is … speaking. May I know who is calling?"'),D('Tell your family about your day in five sentences','Start with "Today I…".')]},
+{id:'words',prem:true,cat:'comm',title:'New words every day',age:'7–12',steps:[Q('Opposites',[['The opposite of "brave" is…',['Bold','Afraid','Strong'],1],['The opposite of "ancient" is…',['Modern','Old','Huge'],0]]),Q('Same meaning',[['"Enormous" means…',['Tiny','Huge','Quick'],1],['"Glad" means…',['Happy','Sad','Angry'],0]]),D('Read a story book for 15 minutes','Then tell someone what happened in it.')]},
+{id:'typing',cat:'stem',title:'Typing starter',age:'7–12',steps:[T('Home row keys','asdf jkl;'),T('A short sentence','the cat sat on the mat'),T('A full sentence','I can type with all ten fingers.')]},
+{id:'online',cat:'stem',title:'Staying safe online',age:'7–12',steps:[Q('Private information',[['Someone online asks for your home address. You…',['Tell them','Do not share and tell a parent','Share only your street'],1],['Is it safe to share your password with a friend?',['Yes','No'],1]]),Q('Being kind online',[['A message makes you feel scared. You…',['Keep it secret','Show a trusted adult','Reply angrily'],1]]),D('Make a screen-time agreement with your parents','Write it down and stick it on the wall.')]},
+{id:'science',prem:true,cat:'stem',title:'Little scientist',age:'6–11',steps:[D('Float or sink test with five objects','Guess first, then test in a bowl of water.'),D('Plant a bean in wet cotton wool','Check it every day and draw what you see.'),Q('What did you learn?',[['Plants need water, air and…',['Sunlight','Sweets','Noise'],0],['Ice melts into…',['Sand','Water','Smoke'],1]])]},
+{id:'kind',cat:'crea',title:'Kindness and character',age:'5–12',steps:[Q('Honesty',[['You break a cup by accident. You…',['Hide it','Tell the truth','Blame someone'],1]]),D('Help someone without being asked','Carry a bag, share a snack, or tidy up.'),D('Say sorry properly when you are wrong','"I am sorry for… Next time I will…"'),D('Write a thank-you note to someone','A teacher, grandparent or friend.')]},
+{id:'move',cat:'crea',title:'Move your body',age:'4–12',steps:[D('Do 20 star jumps','Count out loud.'),D('Skip with a rope 30 times','Rest and try again if you trip.'),D('Stretch for five minutes','Reach high, touch your toes, roll your shoulders.')]},
+{id:'art',prem:true,cat:'crea',title:'Make and create',age:'4–12',steps:[D('Draw a picture of your family','Add everyone and label their names.'),D('Build something from a recycled box','A car, a house or a robot.'),D('Make up a short song or poem','Perform it for your family.')]},
+{id:'creation',cat:'bible',title:'Creation (Genesis 1–2)',age:'5–10',steps:[Q('The first days',[['What did God create on the first day?',['Light','Animals','The sea'],0],['On which day did God make the sun, moon and stars?',['Day 2','Day 4','Day 6'],1]]),Q('Living things',[['On day five God made…',['Fish and birds','People','Trees'],0],['On day six God made land animals and…',['The stars','People','The sky'],1],['What did God do on the seventh day?',['Made the sea','Rested','Made fish'],1]]),D('Draw the seven days of creation','Use one box for each day.')]},
+{id:'fruit',prem:true,cat:'bible',title:'Fruit of the Spirit (Galatians 5:22–23)',age:'6–12',steps:[Q('Know the fruit',[['Which is a fruit of the Spirit?',['Pride','Joy','Anger'],1],['Which is a fruit of the Spirit?',['Patience','Greed','Envy'],0]]),T('Type the first three','love, joy, peace'),D('Show gentleness to someone today','Tell a parent what you did.')]},
+{id:'verses',cat:'bible',title:'Memory verses and Bible heroes',age:'6–12',steps:[T('Psalm 119:105 (KJV)','Thy word is a lamp unto my feet, and a light unto my path.'),Q('Bible heroes',[['Who defeated Goliath?',['Moses','David','Samuel'],1],['Who was swallowed by a great fish?',['Jonah','Peter','Noah'],0],['How many disciples did Jesus choose?',['7','10','12'],2]]),T('Psalm 23:1 (KJV)','The LORD is my shepherd; I shall not want.')]}];
+const COLS=['#e8742c','#2f80ed','#8a4fd1','#0a9396','#e2457a','#a8741a'];
+const seed=()=>({rewards:[{id:'r1',n:'Choose Saturday’s meal',c:20},{id:'r2',n:'15 extra minutes of play',c:10},{id:'r3',n:'Trip to the park',c:40}],claims:[],plan:'free',cur:'NGN',faith:true,pin:'0000',approve:true,limit:30,custom:[],kids:[
+{id:'k1',name:'Ada',age:8,col:'#e2457a',assigned:['morning','clock','naira','creation','typing','kind'],done:{morning:[0,1],clock:[0]},pending:[],stars:12,used:{d:'',m:0}},
+{id:'k2',name:'Tobi',age:11,col:'#2f80ed',assigned:['logic','typing','online','verses','polite','kind'],done:{logic:[0]},pending:[{p:'polite',s:1}],stars:8,used:{d:'',m:0}}]});
+let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}if(!S||!S.kids)S=seed();
+const fx=k=>{k.spent=k.spent||0;k.owned=k.owned||[];k.eq=k.eq||{};k.photos=k.photos||[];k.gn=k.gn||'Hoot';k.sur=k.sur||{};return k};
+S.kids.forEach(fx);S.rewards=S.rewards||seed().rewards;S.claims=S.claims||[];
+const bal=k=>Math.max(0,k.stars-(fx(k).spent));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const ITEMS=[{id:'party',slot:'hat',n:'Party hat',c:5},{id:'cap',slot:'hat',n:'Sports cap',c:8},{id:'flower',slot:'hat',n:'Flower crown',c:10},{id:'crown',slot:'hat',n:'Golden crown',c:15},{id:'glasses',slot:'acc',n:'Round glasses',c:6},{id:'bow',slot:'acc',n:'Bow tie',c:7},{id:'stars',slot:'acc',n:'Star glasses',c:12},{id:'sun',slot:'bg',n:'Sunny sky',c:4},{id:'rainbow',slot:'bg',n:'Rainbow',c:10},{id:'night',slot:'bg',n:'Starry night',c:12}];
+const SUR=[['How many legs does a spider have?',['6','8','10'],1],['Which planet do we live on?',['Mars','Earth','Venus'],1],['Blue and yellow paint mixed together make…',['Green','Purple','Orange'],0],['How many days are in a week?',['5','7','10'],1],['Which is the largest animal on Earth?',['Elephant','Blue whale','Giraffe'],1],['What do bees make?',['Milk','Honey','Bread'],1],['How many sides does a triangle have?',['3','4','5'],0],['Which of these is a fruit?',['Carrot','Banana','Potato'],1],['What is 10 + 15?',['20','25','30'],1],['Which month comes after March?',['April','May','February'],0],['What is the opposite of hot?',['Cold','Warm','Big'],0],['Which animal says "moo"?',['Cow','Dog','Duck'],0],['Who built the ark?',['Noah','Moses','David'],0,1],['In which town was Jesus born?',['Nazareth','Bethlehem','Jericho'],1,1],['Who was put in the lions’ den?',['Daniel','Jonah','Peter'],0,1]];
+const TIPS={do:['You can do this in real life!','Show a grown-up when you finish.','Snap a photo for your scrapbook!'],quiz:['Read carefully. You’ve got this!','Take your time and think.'],clock:['Short hand first, then the long hand.','Look at where the short hand points.'],type:['Sit up straight and use all your fingers.','Slow and correct beats fast and wrong.'],money:['Start with the biggest note that fits.','Count as you tap!']};
+function owl(sz){return `<svg width="${sz}" height="${sz}" viewBox="0 0 100 100" aria-hidden="true"><path d="M22 30 30 8 42 24Z M78 30 70 8 58 24Z" fill="#7a5230"/><ellipse cx="50" cy="58" rx="34" ry="38" fill="#7a5230"/><ellipse cx="50" cy="68" rx="22" ry="24" fill="#f3d9a4"/><path d="M38 66q4 3 8 0M54 66q4 3 8 0M44 78q4 3 8 0" stroke="#c9a66b" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="36" cy="42" r="13" fill="#fff"/><circle cx="64" cy="42" r="13" fill="#fff"/><circle cx="38" cy="43" r="6" fill="#1d1b2c"/><circle cx="62" cy="43" r="6" fill="#1d1b2c"/><circle cx="40" cy="41" r="2" fill="#fff"/><circle cx="64" cy="41" r="2" fill="#fff"/><path d="M45 52h10l-5 8z" fill="#ff9f1c"/><path d="M16 60q-6 14 6 22M84 60q6 14-6 22" stroke="#5e3d22" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M40 95l-4 4M44 95v5M60 95l4 4M56 95v5" stroke="#ff9f1c" stroke-width="3" stroke-linecap="round"/></svg>`}
+const star=(cx,cy,r)=>{let d='';for(let i=0;i<10;i++){const a=Math.PI/5*i-Math.PI/2,rr=i%2?r*.45:r;d+=(i?'L':'M')+(cx+rr*Math.cos(a)).toFixed(1)+' '+(cy+rr*Math.sin(a)).toFixed(1)}return `<path d="${d}Z" fill="#ffc531" stroke="#1d1b2c" stroke-width="1.5"/>`};
+function avatarSVG(k,sz,tr){fx(k);const e=Object.assign({},k.eq,tr||{}),c=esc(k.col);
+const BG={sun:'<circle cx="50" cy="50" r="50" fill="#ffe08a"/><circle cx="80" cy="20" r="12" fill="#ffb703"/>',rainbow:'<circle cx="50" cy="50" r="50" fill="#ff5a5f"/><circle cx="50" cy="50" r="43" fill="#ffc531"/><circle cx="50" cy="50" r="36" fill="#43c59e"/><circle cx="50" cy="50" r="29" fill="#2f80ed"/>',night:'<circle cx="50" cy="50" r="50" fill="#1d2b5c"/><circle cx="20" cy="25" r="2" fill="#fff"/><circle cx="78" cy="18" r="2.5" fill="#fff"/><circle cx="86" cy="45" r="1.8" fill="#fff"/><circle cx="13" cy="55" r="1.8" fill="#fff"/>'};
+const HAT={party:'<path d="M38 42 50 13 62 42Z" fill="#ff5a5f"/><path d="M42 33h16M45 25h10" stroke="#ffc531" stroke-width="3"/><circle cx="50" cy="12" r="4" fill="#ffc531"/>',cap:'<path d="M25 46q25-28 50 0Z" fill="#2f80ed"/><path d="M60 44h22q2 4-4 5H60Z" fill="#1d5fbf"/>',flower:['#ff5a5f','#ffc531','#e2457a','#ffffff','#8a4fd1'].map((f,i)=>`<circle cx="${30+i*10}" cy="${42-(i===2?4:i%2?2:0)}" r="5" fill="${f}" stroke="#1f9d5b" stroke-width="1.5"/>`).join(''),crown:'<path d="M30 44 32 24 41 34 50 20 59 34 68 24 70 44Z" fill="#ffc531" stroke="#e8a400" stroke-width="2"/><circle cx="50" cy="36" r="3" fill="#ff5a5f"/>'};
+const ACC={glasses:'<circle cx="41" cy="58" r="9" fill="none" stroke="#1d1b2c" stroke-width="2.5"/><circle cx="59" cy="58" r="9" fill="none" stroke="#1d1b2c" stroke-width="2.5"/><path d="M50 57h0" stroke="#1d1b2c" stroke-width="2.5"/>',stars:star(41,58,11)+star(59,58,11),bow:'<path d="M40 82 50 86 40 90Z M60 82 50 86 60 90Z" fill="#ff5a5f"/><circle cx="50" cy="86" r="3" fill="#b8323a"/>'};
+return `<svg width="${sz}" height="${sz}" viewBox="0 0 100 100" role="img" aria-label="${esc(k.name)}'s avatar">${BG[e.bg]||'<circle cx="50" cy="50" r="50" fill="#f1ece2"/>'}<ellipse cx="50" cy="64" rx="28" ry="26" fill="${c}"/><circle cx="41" cy="58" r="6" fill="#fff"/><circle cx="59" cy="58" r="6" fill="#fff"/><circle cx="42" cy="59" r="3" fill="#1d1b2c"/><circle cx="58" cy="59" r="3" fill="#1d1b2c"/><path d="M42 71q8 7 16 0" stroke="#1d1b2c" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="33" cy="68" r="3.5" fill="#ff8fa3" opacity=".7"/><circle cx="67" cy="68" r="3.5" fill="#ff8fa3" opacity=".7"/>${HAT[e.hat]||''}${ACC[e.acc]||''}</svg>`}
+function surprise(k){const pool=SUR.filter(x=>faith()||!x[3]);let h=7;for(const ch of today()+k.id)h=(h*31+ch.charCodeAt(0))%9973;return pool[h%pool.length]}
+function surCard(k){const q=surprise(k),d=k.sur.d===today();if(d&&k.sur.ok)return `<div class="card sur sec"><h3 style="font-size:24px">Today’s surprise: solved!</h3><p>You earned ${k.sur.b} bonus star${k.sur.b>1?'s':''}. Come back tomorrow for a new one.</p></div>`;
+return `<div class="card sur sec"><h3 style="font-size:24px">Today’s surprise question</h3><p class="note">Get it right first time for 2 bonus stars.</p><div class="big" style="background:var(--card)">${esc(q[0])}</div><div class="opts">${q[1].map((o,j)=>`<button class="opt" data-sq="${j}">${esc(o)}</button>`).join('')}</div></div>`}
+function greet(k,next){return pick([`Hi ${k.name}! I’m ${k.gn}. ${next?`Shall we try “${next.title}” today?`:'You finished all your paths. Amazing!'}`,`Welcome back, ${k.name}! Every step makes you stronger.`,`Hoo-hoo! ${k.name}, you have ${bal(k)} stars to spend.`,`Have you tried today’s surprise question, ${k.name}?`])}
+function shopView(){const k=fx(kid(V.k));if(timeCheck(k))return;app.innerHTML=`<button class="btn2" data-back="kid">← Back</button><div class="hero sec"><div style="text-align:center">${avatarSVG(k,200)}<h2 style="font-size:40px">${esc(k.name)}</h2><div class="stat" style="display:inline-block;margin-top:8px">${bal(k)} stars to spend</div></div><div><h3 style="font-size:28px;margin-bottom:10px">Dress up your avatar</h3><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(140px,1fr))">${ITEMS.map(it=>{const own=k.owned.includes(it.id),on=k.eq[it.slot]===it.id,lack=!own&&bal(k)<it.c;return `<div class="card" style="text-align:center;padding:10px">${avatarSVG(k,90,{[it.slot]:it.id})}<div style="font-weight:800">${it.n}</div><button class="${own?'btn2':'go'}" data-buy="${it.id}" ${lack?'disabled':''} style="width:100%;margin-top:6px;padding:8px">${own?(on?'Take off':'Wear'):lack?`Need ${it.c-bal(k)} more`:`Buy · ${it.c} stars`}</button></div>`}).join('')}</div></div></div>`}
+function rewardsView(){const k=fx(kid(V.k));if(timeCheck(k))return;const mine=S.claims.filter(c=>c.k===k.id).slice(-6).reverse();app.innerHTML=`<button class="btn2" data-back="kid">← Back</button><div class="guide sec">${owl(70)}<p class="bub">${esc(k.gn)}: Save your stars for something special! You have ${bal(k)} stars.</p></div><h2 class="sec" style="font-size:36px">Family rewards</h2><div class="grid" style="margin-top:12px">${S.rewards.map(r=>`<div class="card"><strong style="font-size:20px">${esc(r.n)}</strong><div class="note">${r.c} stars</div><div class="bar"><i style="width:${Math.min(100,bal(k)/r.c*100)}%;background:var(--sun)"></i></div><button class="go" data-ask="${r.id}" ${bal(k)<r.c?'disabled':''} style="width:100%;margin-top:10px">${bal(k)<r.c?`${r.c-bal(k)} more stars to go`:'Ask for this'}</button></div>`).join('')||'<p>Ask a grown-up to add some rewards.</p>'}</div>${mine.length?`<div class="card sec"><h3 style="font-size:22px">My requests</h3>${mine.map(c=>`<div class="row"><span>${esc(c.n)}</span><span class="note">${{asked:'Waiting for a grown-up',given:'Given. Enjoy!',refunded:'Stars given back'}[c.st]}</span></div>`).join('')}</div>`:''}`}
+function scrapView(){const k=fx(kid(V.k));if(timeCheck(k))return;app.innerHTML=`<button class="btn2" data-back="kid">← Back</button><h2 class="sec" style="font-size:36px">${esc(k.name)}’s scrapbook</h2>${k.photos.length?`<div class="photos sec">${k.photos.slice().reverse().map(f=>`<figure style="margin:0"><img src="${esc(f.img)}" alt="${esc(f.t||'Photo')}"><figcaption class="note"><strong>${esc(f.t||'')}</strong><br>${esc(f.d)}</figcaption></figure>`).join('')}</div>`:`<div class="guide sec">${owl(80)}<p class="bub">${esc(k.gn)}: When you finish a real-life task, add a photo and it will appear here!</p></div>`}<p class="note sec">${prem()?'Premium keeps up to 60 photos.':'The free plan keeps your 6 newest photos.'}</p>`}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const cur=()=>{const c=CUR[S.cur]||CUR.NGN;return{s:c[1],d:c[2],coin:c[3],t:c[4]}};
+const faith=()=>S.faith!==false;
+const cs=t=>String(t).split('¤').join(cur().s);
+const all=()=>P.concat(S.custom).filter(p=>faith()||p.cat!=='bible');
+const vc=()=>CATS.filter(c=>faith()||c.id!=='bible');
+const prem=()=>S.plan==='premium';
+const ok=p=>prem()||!p.prem;
+const FREE={kids:2,custom:3};
+const ages=p=>{const m=String(p.age).match(/(\d+)\D+(\d+)/);return m?[+m[1],+m[2]]:[0,99]};
+const fit=(k,p)=>{const[a,b]=ages(p);return k.age<a?'older':k.age>b?'younger':'fits'};
+const FIT={fits:'Right for age',older:'For older children',younger:'For younger children'};
+const autoL=k=>k.age<=5?1:k.age<=8?2:k.age<=11?3:4;
+const lvl=k=>prem()&&k.lvl?k.lvl:autoL(k);
+const LV=['','Level 1 · ages 3–5','Level 2 · ages 6–8','Level 3 · ages 9–11','Level 4 · ages 12+'];
+const MO=['hour','half','quarter','five'];
+const modeFor=s=>{const L=lvl(kid(V.k)),i=MO.indexOf(s.mode);return MO[L===1?0:L===2?Math.min(i,2):L===4?Math.max(i,2):i]};
+const tgFor=s=>{const cu=cur(),L=lvl(kid(V.k)),d=cu.d;let t=cu.t[s.lv].slice();if(L===1)t=[d[0]+d[1],d[1]+d[2]];else if(L>=3)t.push(t[t.length-1]*2+d[0]);return t};
+const NEED=[0,70,80,90,95];
+const autoAssign=k=>all().forEach(p=>{if(ok(p)&&fit(k,p)==='fits'&&!k.assigned.includes(p.id))k.assigned.push(p.id)});
+const path=id=>P.concat(S.custom).find(p=>p.id===id);
+const cat=id=>CATS.find(c=>c.id===id)||CATS[0];
+const kid=id=>S.kids.find(k=>k.id===id);
+const dn=(k,p)=>k.done[p.id]||[];
+const pend=(k,pid,i)=>k.pending.some(x=>x.p===pid&&x.s===i);
+const full=(k,p)=>dn(k,p).length>=p.steps.length;
+const used=k=>k.used.d===today()?k.used.m:0;
+const left=k=>S.limit>0?Math.max(0,S.limit-used(k)):Infinity;
+const V={v:'home',k:null,p:null,s:null,tab:'overview',pk:null};
+let A={};
+const app=document.getElementById('app'),ov=document.getElementById('ov');
+const av=(k,sz)=>avatarSVG(k,sz||72);
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+
+/* badges */
+function badgeList(k){const ps=k.assigned.map(path).filter(p=>p&&ok(p)&&(faith()||p.cat!=='bible')),fin=ps.filter(p=>full(k,p));const any=Object.values(k.done).some(a=>a.length);
+const b=[{n:'First step',c:'#ff5a5f',l:'1',on:any},{n:'Star collector',c:'#e8a400',l:'10',on:k.stars>=10},{n:'Super star',c:'#e8a400',l:'50',on:k.stars>=50},{n:'Path finisher',c:'#1f9d5b',l:'P',on:fin.length>=1},{n:'Trailblazer',c:'#1f9d5b',l:'5',on:fin.length>=5}];
+vc().forEach(c=>b.push({n:c.n.split(/[ ,&]/)[0]+' explorer',c:c.c,l:c.n[0],on:fin.some(p=>p.cat===c.id)}));return b}
+const medal=b=>`<svg width="64" height="76" viewBox="0 0 64 76" aria-hidden="true"><path d="M18 44 10 74l12-6 8 8 4-30z M46 44l8 30-12-6-8 8-4-30z" fill="${b.c}" opacity=".7"/><circle cx="32" cy="30" r="27" fill="${b.c}"/><circle cx="32" cy="30" r="20" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="3 4"/><text x="32" y="39" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="24" fill="#fff">${esc(b.l)}</text></svg>`;
+
+/* views */
+function home(){app.innerHTML=`<section class="hero"><div><h2>Who is learning today?</h2><p>Tap your name to walk your skill path. Every step earns a star; every path earns a badge.</p>
+<div class="kids">${S.kids.map(k=>`<button class="kidbtn" data-kid="${k.id}">${av(k)}<span style="font:800 22px 'Baloo 2',Nunito,sans-serif">${esc(k.name)}</span><span class="note">${k.stars} stars · ${left(k)===Infinity?'no limit':left(k)+' min left'}</span></button>`).join('')}</div>
+<p class="note">Sample learners Ada and Tobi are shown. Add your own children in the Parent area (sample PIN 0000).</p></div>
+<div class="card" style="background:var(--soft);border:0"><h3 style="font-size:26px">Skill areas</h3>${vc().map(c=>`<div style="margin-top:10px"><span class="tag" style="background:${c.c}">${c.n}</span> <span class="note">${all().filter(p=>p.cat===c.id).length} paths</span></div>`).join('')}<p class="note" style="margin-top:14px">Includes clock reading, typing, money practice in your own currency and logic puzzles as hands-on activities.</p></div></section>`}
+
+function kidView(){const k=kid(V.k);if(timeCheck(k))return;const ps=k.assigned.map(path).filter(p=>p&&ok(p)&&(faith()||p.cat!=='bible'));
+const next=ps.find(p=>!full(k,p));
+app.innerHTML=`<div class="top">${av(k,64)}<div style="flex:1"><h2 style="font-size:40px">Hi, ${esc(k.name)}!</h2></div><div class="stat"><b>${bal(k)}</b>stars to spend</div><div class="stat"><b>${lvl(k)}</b>level</div><div class="stat"><b>${left(k)===Infinity?'∞':left(k)}</b>minutes left</div></div>
+<div class="guide sec">${owl(84)}<p class="bub">${esc(greet(fx(k),next))}</p></div><div class="top" style="margin-top:14px"><button class="btn2" data-v="shop">My avatar</button><button class="btn2" data-v="rewards">Rewards</button><button class="btn2" data-v="scrap">Scrapbook (${k.photos.length})</button><button class="btn2" data-ren="1">Rename ${esc(k.gn)}</button></div>
+${next?`<button class="pcard sec" data-path="${next.id}" style="background:var(--sun);color:#1d1b2c;border:0"><span class="note" style="color:#1d1b2c">Up next</span><h3 style="font-size:30px">${esc(next.title)}</h3>Step ${Math.min(dn(k,next).length+1,next.steps.length)} of ${next.steps.length}: ${esc(next.steps[firstOpen(k,next)]?.t||'Waiting for a grown-up check')}</button>`:'<p class="big sec">All your paths are finished. Ask a parent for a new one!</p>'}
+${surCard(k)}
+<div class="sec"><h3>My badges</h3><div class="badges">${badgeList(k).map(b=>`<div class="badge ${b.on?'':'off'}">${medal(b)}<div>${esc(b.n)}</div></div>`).join('')}</div></div>
+${vc().map(c=>{const cp=ps.filter(p=>p.cat===c.id);return cp.length?`<div class="sec"><h3 style="color:${c.c}">${c.n}</h3><div class="grid">${cp.map(p=>pcard(k,p,c)).join('')}</div></div>`:''}).join('')}`}
+const pcard=(k,p,c)=>{const n=dn(k,p).length,pc=Math.round(n/p.steps.length*100);return `<button class="pcard" data-path="${p.id}"><strong style="font-size:18px">${esc(p.title)}</strong><div class="note">Ages ${esc(p.age)} · ${n}/${p.steps.length} steps${full(k,p)?' · finished':''}</div><div class="bar"><i style="width:${pc}%;background:${c.c}"></i></div></button>`};
+const firstOpen=(k,p)=>p.steps.findIndex((s,i)=>!dn(k,p).includes(i)&&!pend(k,p.id,i));
+
+function pathView(){const k=kid(V.k);if(timeCheck(k))return;const p=path(V.p),c=cat(p.cat),fo=firstOpen(k,p);
+app.innerHTML=`<button class="btn2" data-back="kid">← My paths</button><div style="margin-top:14px"><span class="tag" style="background:${c.c}">${c.n}</span><h2 style="font-size:clamp(32px,6vw,48px);margin-top:8px">${esc(p.title)}</h2><p class="note">Ages ${esc(p.age)}. Follow the stones one at a time.</p></div>
+<div class="stones">${p.steps.map((s,i)=>{const d=dn(k,p).includes(i),w=pend(k,p.id,i),lock=!d&&!w&&i!==fo;const st=d?'done':w?'':i===fo?'next':'lock';
+const off=Math.round(Math.sin(i*1.1)*18+18);
+return `<button class="stone ${st}" ${lock?'disabled':''} data-step="${i}" style="padding-left:${off}%"><span class="dot" style="${d?`background:${c.c};border-color:${c.c}`:''}">${d?'★':i+1}</span><span>${esc(s.t)}<small>${d?'Done':w?'Waiting for a grown-up check':lock?'Locked':labelOf(s)}</small></span></button>`}).join('')}</div>`}
+const labelOf=s=>({do:'Real-life task',quiz:'Quiz',clock:'Clock game',type:'Typing game',money:'Money game'})[s.type];
+
+function stepView(){const k=kid(V.k);if(timeCheck(k))return;const p=path(V.p),s=p.steps[V.s],c=cat(p.cat);
+let body='';
+if(s.type==='do')body=`<div class="big">${esc(s.t)}</div>${s.tip?`<p><strong>Tip:</strong> ${esc(s.tip)}</p>`:''}<p class="note">${S.approve?'When you tap the button, a grown-up will check and approve it.':'Tap the button when you have really done it.'}</p><div style="margin:12px 0"><label class="btn2" style="display:inline-flex;align-items:center;min-height:44px;padding:10px 18px;border-radius:14px;cursor:pointer;margin:0">Add a photo (optional)<input type="file" accept="image/*" capture="environment" id="ph" hidden></label><div id="phPrev" style="margin-top:10px"></div></div><button class="go" id="didIt" style="font-size:20px;padding:14px 26px">I did it!</button>`;
+if(s.type==='quiz'){const q=s.qs[A.i];body=`<p class="note">Question ${A.i+1} of ${s.qs.length}</p><div class="big">${esc(cs(q[0]))}</div><div class="opts">${q[1].map((o,j)=>`<button class="opt" data-o="${j}">${esc(cs(o))}</button>`).join('')}</div>`}
+if(s.type==='clock'){body=`<p class="note">Round ${A.r+1} of 3. What time does the clock show?</p><div style="display:grid;place-items:center">${clockSVG(A.h,A.m)}</div><div class="opts">${A.o.map(o=>`<button class="opt" data-c="${o}">${o}</button>`).join('')}</div>`}
+if(s.type==='type')body=`<p class="note">Type exactly what you see, then press Check. You need ${NEED[lvl(k)]}% to pass.</p><div class="big typing">${esc(s.text)}</div><textarea id="ty" rows="3" class="typing" autocomplete="off" autocapitalize="off" spellcheck="false" style="margin-top:12px"></textarea><div style="margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="go" id="tyGo">Check</button><span id="tyMsg" class="note"></span></div>`;
+if(s.type==='money'){const cu=cur(),tg=tgFor(s),t=tg[A.r],y=cu.s,sum=A.tray.reduce((a,b)=>a+b,0);body=`<p class="note">Round ${A.r+1} of ${tg.length}. Tap notes and coins to make exactly this amount.</p><div class="big" style="font-size:36px">${esc(y)}${t.toLocaleString()}</div>
+<div class="notes">${cu.d.map(v=>`<button class="note-n ${v<=cu.coin?'c':''}" data-m="${v}">${esc(y)}${v}</button>`).join('')}</div>
+<div class="tray">${A.tray.length?A.tray.map((v,j)=>`<button class="btn2" data-rm="${j}" aria-label="Remove ${esc(y)}${v}">${esc(y)}${v} ×</button>`).join(''):'<span class="note">Your money goes here</span>'}</div>
+<div class="top" style="margin-top:12px"><div class="stat"><b>${esc(y)}${sum.toLocaleString()}</b>so far</div><button class="go" id="mGo">Pay</button><button class="btn2" id="mClr">Clear</button></div>`}
+app.innerHTML=`<div class="act"><button class="btn2" data-back="path">← Back to path</button><div style="margin-top:14px"><span class="tag" style="background:${c.c}">${esc(p.title)} · step ${V.s+1}</span><h2>${esc(s.t)}</h2></div><div class="guide" style="margin-bottom:14px">${owl(56)}<p class="bub">${esc(fx(k).gn)}: ${esc(pick(TIPS[s.type]))}</p></div>${body}</div>`}
+
+function clockSVG(h,m){const ha=((h%12)+m/60)*30,ma=m*6;let n='';for(let i=1;i<=12;i++){const a=i*30*Math.PI/180;n+=`<text x="${100+72*Math.sin(a)}" y="${108-72*Math.cos(a)}" text-anchor="middle" font-size="20" font-weight="800" fill="currentColor">${i}</text>`}
+return `<svg width="230" height="230" viewBox="0 0 200 200" role="img" aria-label="Clock face"><circle cx="100" cy="100" r="94" fill="var(--soft)" stroke="currentColor" stroke-width="6"/>${n}<line x1="100" y1="100" x2="100" y2="52" stroke="#ff5a5f" stroke-width="8" stroke-linecap="round" transform="rotate(${ha} 100 100)"/><line x1="100" y1="100" x2="100" y2="26" stroke="currentColor" stroke-width="5" stroke-linecap="round" transform="rotate(${ma} 100 100)"/><circle cx="100" cy="100" r="7" fill="currentColor"/></svg>`}
+const fmt=(h,m)=>h+':'+String(m).padStart(2,'0');
+function newClock(mode){const ms={hour:[0],half:[0,30],quarter:[0,15,30,45],five:[...Array(12).keys()].map(x=>x*5)}[mode];const r=a=>a[Math.floor(Math.random()*a.length)];
+const h=1+Math.floor(Math.random()*12),m=r(ms);const ans=fmt(h,m),set=new Set([ans]);
+while(set.size<4){const hh=Math.random()<.5?h:1+Math.floor(Math.random()*12),mm=r(mode==='hour'?[0]:ms.concat(mode==='five'?[]:[45,15]));const f=Math.random()<.3&&mode!=='hour'?fmt(Math.max(1,(m/5)||12),h*5%60):fmt(hh,mm);set.add(f)}
+A.h=h;A.m=m;A.ans=ans;A.o=[...set].sort(()=>Math.random()-.5)}
+
+function finish(){const k=fx(kid(V.k)),p=path(V.p),s=p.steps[V.s];
+if(A.photo){const lim=prem()?60:6;k.photos.push({p:p.id,s:V.s,img:A.photo,d:today(),t:s.t});while(k.photos.length>lim)k.photos.shift();A.photo=null}
+if(s.type==='do'&&S.approve){if(!pend(k,p.id,V.s))k.pending.push({p:p.id,s:V.s});save();celebrate(k,null,'Sent to a grown-up to check. Your star arrives when they approve.');return}
+const nb=markDone(k,p.id,V.s);celebrate(k,nb,'You earned a star!')}
+function markDone(k,pid,i){const before=badgeList(k).filter(b=>b.on).map(b=>b.n);k.done[pid]=k.done[pid]||[];if(!k.done[pid].includes(i)){k.done[pid].push(i);k.stars++}k.pending=k.pending.filter(x=>!(x.p===pid&&x.s===i));save();return badgeList(k).filter(b=>b.on&&!before.includes(b.n))}
+function celebrate(k,nb,msg){const conf=[...Array(24)].map((_,i)=>`<i style="left:${Math.random()*100}%;background:${['#ffc531','#ff5a5f','#2f80ed','#1f9d5b'][i%4]};animation-delay:${Math.random()*.6}s"></i>`).join('');
+ov.innerHTML=`<div class="ov"><div class="ovc"><div class="conf">${nb?conf:conf.slice(0,conf.length/2)}</div><div class="dance">${owl(96)}</div><h2 style="font-size:40px">Well done, ${esc(k.name)}!</h2><p><strong>${esc(fx(k).gn)} says:</strong> ${msg}</p>${nb&&nb.length?nb.map(b=>`<div>${medal(b)}<div style="font-weight:800">New badge: ${esc(b.n)}</div></div>`).join(''):''}<button class="go" data-close="path" style="margin-top:14px">Back to my path</button></div></div>`}
+
+/* time limit */
+function timeCheck(k){if(S.limit>0&&used(k)>=S.limit){app.innerHTML=`<div class="act"><h2 style="font-size:44px">Time is up for today, ${esc(k.name)}</h2><p class="big">Great learning! Your path will be waiting tomorrow. Go and play, read, or help at home.</p><button class="btn2" data-back="home">Back</button></div>`;return true}return false}
+setInterval(()=>{if(['kid','path','step','shop','rewards','scrap'].includes(V.v)&&V.k&&!document.hidden){const k=kid(V.k);if(k.used.d!==today())k.used={d:today(),m:0};k.used.m++;save();if(S.limit>0&&k.used.m>=S.limit){V.v='kid';render()}}},60000);
+
+/* parent */
+let pinBuf='';
+function pinPad(){pinBuf='';drawPin()}
+function drawPin(){ov.innerHTML=`<div class="ov"><div class="ovc"><h2 style="font-size:30px">Parent area</h2><p class="note">Enter your 4-digit PIN (sample PIN 0000)</p><div class="pins">${[0,1,2,3].map(i=>`<i class="${i<pinBuf.length?'f':''}"></i>`).join('')}</div><div class="keys">${[1,2,3,4,5,6,7,8,9,'×',0,'⌫'].map(x=>`<button data-pin="${x}" aria-label="${x==='×'?'Cancel':x==='⌫'?'Delete':x}">${x}</button>`).join('')}</div></div></div>`}
+function parent(){const t=V.tab,pk=V.pk||S.kids[0]?.id;V.pk=pk;const ap=S.kids.reduce((a,k)=>a+k.pending.length,0);
+let h=`<h2 style="font-size:clamp(32px,6vw,46px)">Parent dashboard</h2><div class="tabs">${[['overview','Progress'],['approve',`Approvals (${ap})`],['assign','Assign paths'],['rewards',`Reward shop (${S.claims.filter(c=>c.st==='asked').length})`],['create','Create a path'],['settings','Children & settings']].map(([id,n])=>`<button class="${t===id?'on':''}" data-tab="${id}">${n}</button>`).join('')}</div>`;
+if(t==='overview')h+=`<div class="grid sec">${S.kids.map(k=>{const ps=k.assigned.map(path).filter(p=>p&&ok(p)&&(faith()||p.cat!=='bible'));return `<div class="card"><div class="top">${av(k,52)}<div><h3 style="font-size:26px">${esc(k.name)}</h3><span class="note">Age ${esc(k.age)} · ${k.stars} stars · ${ps.filter(p=>full(k,p)).length}/${ps.length} paths · ${used(k)} min today</span></div></div>
+<div class="row" style="border:0"><span><strong>${LV[lvl(k)]}</strong><br><span class="note">${prem()&&k.lvl?'Set by you':'Set automatically from age'}</span></span>${prem()?`<span style="display:flex;gap:6px"><button class="btn2" data-lv="${k.id}|-1" aria-label="Lower level">−</button><button class="btn2" data-lv="${k.id}|1" aria-label="Raise level">+</button><button class="btn2" data-lv="${k.id}|0">Auto</button></span>`:'<button class="btn2" data-up="1">Change level</button>'}</div>${prem()&&lvl(k)<4&&ps.filter(p=>full(k,p)).length>=3?`<p class="note" style="color:var(--ok);font-weight:800">Doing well: consider raising to level ${lvl(k)+1}.</p>`:''}
+${vc().map(c=>{const cp=ps.filter(p=>p.cat===c.id);if(!cp.length)return'';const tot=cp.reduce((a,p)=>a+p.steps.length,0),d=cp.reduce((a,p)=>a+dn(k,p).length,0);return `<div style="margin-top:12px;font-weight:800;font-size:14px">${c.n} <span class="note">${d}/${tot}</span><div class="bar" style="margin-top:4px"><i style="width:${d/tot*100}%;background:${c.c}"></i></div></div>`}).join('')}
+<p class="note" style="margin-top:12px">Badges: ${badgeList(k).filter(b=>b.on).map(b=>esc(b.n)).join(', ')||'none yet'}</p></div>`}).join('')}</div>`;
+if(t==='approve'){const items=S.kids.flatMap(k=>k.pending.map(x=>({k,x})));h+=`<div class="card sec">${items.length?items.map(({k,x})=>{const p=path(x.p),ph=fx(k).photos.find(f=>f.p===x.p&&f.s===x.s);return p?`<div class="row"><div><strong>${esc(k.name)}</strong>: ${esc(p.steps[x.s].t)}<div class="note">${esc(p.title)}</div>${ph?`<img src="${esc(ph.img)}" alt="Photo from ${esc(k.name)}" style="width:120px;border-radius:12px;margin-top:6px">`:''}</div><div style="display:flex;gap:8px"><button class="go" data-ok="${k.id}|${x.p}|${x.s}">Approve</button><button class="btn2" data-no="${k.id}|${x.p}|${x.s}">Not yet</button></div></div>`:''}).join(''):'<p>Nothing waiting. Real-life tasks your children mark as done appear here for you to check.</p>'}</div>`}
+if(t==='rewards'){const open=S.claims.filter(c=>c.st==='asked'),done=S.claims.filter(c=>c.st!=='asked').slice(-5).reverse();h+=`<div class="grid sec"><div class="card"><h3 style="font-size:22px">Requests from your children</h3>${open.length?open.map(c=>`<div class="row"><span><strong>${esc(kid(c.k)?.name||'')}</strong>: ${esc(c.n)} <span class="note">${c.c} stars</span></span><span style="display:flex;gap:8px"><button class="go" data-cg="${c.id}">Given</button><button class="btn2" data-cr="${c.id}">Give stars back</button></span></div>`).join(''):'<p>No requests waiting.</p>'}${done.length?`<p class="note" style="margin-top:10px">Recent: ${done.map(c=>esc(c.n)+' ('+c.st+')').join(', ')}</p>`:''}</div>
+<div class="card"><h3 style="font-size:22px">Rewards on offer</h3>${S.rewards.map(r=>`<div class="row"><span>${esc(r.n)} <span class="note">${r.c} stars</span></span><button class="btn2" data-delr="${r.id}">Remove</button></div>`).join('')}<form id="rf"><label for="rN">New reward</label><input type="text" id="rN" maxlength="40" required placeholder="e.g. Pick the family film"><label for="rC">Cost in stars</label><input type="number" id="rC" min="1" max="500" value="20"><button class="go" style="margin-top:12px">Add reward</button></form><p class="note" style="margin-top:10px">Real rewards your family gives. Children spend stars to ask for them, and you mark them as given.</p></div></div>`}
+if(t==='assign'){const k=kid(pk);h+=`<div class="tabs" style="margin-top:16px">${S.kids.map(x=>`<button class="${x.id===pk?'on':''}" data-pk="${x.id}">${esc(x.name)}</button>`).join('')}</div>${k?`<div class="top" style="margin-top:12px"><button class="btn" data-autoa="${k.id}">Tick all paths right for ${esc(k.name)}'s age</button>${prem()?'':'<button class="btn2" data-up="1">Unlock all paths</button>'}</div><p class="note">${esc(k.name)} is ${esc(k.age)}: ${LV[lvl(k)]}. Activities adjust to this level.</p>`:''}${k?vc().map(c=>`<div class="sec"><h3 style="color:${c.c};font-size:22px">${c.n}</h3>${all().filter(p=>p.cat===c.id).map(p=>`<label class="chk" style="font-weight:600;margin:0"><input type="checkbox" data-as="${p.id}" ${k.assigned.includes(p.id)&&ok(p)?'checked':''} ${ok(p)?'':'disabled'}><span><strong>${esc(p.title)}</strong>${p.custom?' <span class="tag" style="background:#555">your path</span>':''}${ok(p)?'':' <span class="tag" style="background:#1d1b2c">Premium</span>'} <span class="tag" style="background:${fit(k,p)==='fits'?'var(--ok)':'#8a8496'}">${FIT[fit(k,p)]}</span><br><span class="note">Ages ${esc(p.age)} · ${p.steps.length} steps: ${p.steps.map(s=>esc(s.t)).join(' → ')}</span></span></label>`).join('')}</div>`).join(''):'<p>Add a child first.</p>'}`}
+if(t==='create')h+=`<form class="card sec" id="cf" style="max-width:640px"><p>Build your own path of real-life tasks. Each line becomes one stepping stone that your child marks as done and you approve.</p><label for="cT">Path title</label><input type="text" id="cT" required maxlength="60" placeholder="e.g. Getting ready for church"><label for="cC">Skill area</label><select id="cC">${vc().map(c=>`<option value="${c.id}">${c.n}</option>`).join('')}</select><label for="cA">Ages</label><input type="text" id="cA" maxlength="10" placeholder="e.g. 6–10"><label for="cS">Steps (one per line)</label><textarea id="cS" rows="6" required placeholder="Iron your Sunday clothes&#10;Polish your shoes&#10;Find your Bible and offering"></textarea><button class="go" style="margin-top:14px">Save path</button></form>
+${S.custom.length?`<div class="card sec"><h3 style="font-size:22px">Your paths</h3>${S.custom.map(p=>`<div class="row"><span><strong>${esc(p.title)}</strong> <span class="note">${p.steps.length} steps</span></span><button class="btn2" data-delp="${p.id}">Delete</button></div>`).join('')}</div>`:''}`;
+if(t==='settings')h+=`<div class="grid sec"><div class="card"><h3 style="font-size:22px">Your plan: ${prem()?'Premium':'Free'}</h3><p class="note">${prem()?'All paths, level controls and unlimited children are unlocked.':`Free: up to ${FREE.kids} children, ${P.filter(p=>!p.prem).length} starter paths and ${FREE.custom} paths of your own. Levels are set automatically from age.`}</p>${prem()?'<button class="btn2" data-free="1">Switch back to Free (test)</button>':'<button class="go" data-up="1">See Premium</button>'}</div><div class="card"><h3 style="font-size:22px">Children</h3>${S.kids.map(k=>`<div class="row"><div class="top">${av(k,40)}<span><strong>${esc(k.name)}</strong> <span class="note">age ${esc(k.age)}</span></span></div><button class="btn2" data-delk="${k.id}">Remove</button></div>`).join('')}
+<form id="kf"><label for="kN">Add a child</label><input type="text" id="kN" maxlength="20" placeholder="First name" required><label for="kA">Age</label><input type="number" id="kA" min="3" max="16" value="7"><button class="go" style="margin-top:12px">Add child</button></form></div>
+<div class="card"><h3 style="font-size:22px">Safety and rules</h3><label class="chk" style="margin:0"><input type="checkbox" id="sAp" ${S.approve?'checked':''}><span>Real-life tasks need my approval before a star is given</span></label>
+<label class="chk" style="margin:0"><input type="checkbox" id="sF" ${faith()?'checked':''}><span>Show faith paths (Bible knowledge)</span></label><label for="sC">Currency for money games</label><select id="sC">${Object.entries(CUR).map(([k,v])=>`<option value="${k}" ${k===(S.cur||'NGN')?'selected':''}>${esc(v[0])}</option>`).join('')}</select>
+<label for="sL">Daily learning limit (minutes, 0 = no limit)</label><input type="number" id="sL" min="0" max="240" value="${S.limit}">
+<label for="sP">Change PIN (4 digits)</label><input type="text" id="sP" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="New PIN"><button class="btn" id="sSave" style="margin-top:12px">Save settings</button>
+<p class="note" style="margin-top:14px">Skill Kids has no ads, chat, links out or search. Progress is saved on this phone only, so download a backup now and then. Syncing between phones comes with Google sign-in.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn2" id="bkDl">Download backup</button><label class="btn2" style="display:inline-flex;align-items:center;min-height:44px;padding:10px 18px;border-radius:14px;cursor:pointer;margin:0">Restore backup<input type="file" accept=".json,application/json" id="bkUp" hidden></label><button class="btn2" id="reset">Reset all data</button></div></div></div>`;
+app.innerHTML=h}
+
+let lastV='home',popping=false;
+function render(){if(V.v!==lastV&&!popping){try{history.pushState({v:V.v},'')}catch(err){}}lastV=V.v;window.scrollTo(0,0);ov.innerHTML='';({home,kid:kidView,path:pathView,step:stepView,parent,shop:shopView,rewards:rewardsView,scrap:scrapView}[V.v])()}
+function openStep(i){V.s=i;V.v='step';const s=path(V.p).steps[i];A={i:0,r:0,tray:[]};if(s.type==='clock')newClock(modeFor(s));render()}
+
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if(b.id==='homeBtn'){V.v='home';render()}
+else if(b.id==='parentBtn'){V.v==='parent'?(V.v='home',render()):pinPad()}
+else if(d.pin!==undefined){if(d.pin==='×'){ov.innerHTML='';return}if(d.pin==='⌫')pinBuf=pinBuf.slice(0,-1);else if(pinBuf.length<4)pinBuf+=d.pin;
+if(pinBuf.length===4){if(pinBuf===S.pin){V.v='parent';render();return}pinBuf='';toast('Wrong PIN, try again')}drawPin()}
+else if(d.kid){V.k=d.kid;V.v='kid';render()}
+else if(d.path){V.p=d.path;V.v='path';render()}
+else if(d.step!==undefined&&!b.disabled){const k=kid(V.k),i=+d.step;if(dn(k,path(V.p)).includes(i)||pend(k,V.p,i)){toast(pend(k,V.p,i)?'Waiting for a grown-up check':'Already done. Great job!');return}openStep(i)}
+else if(d.back){V.v=d.back;render()}
+else if(d.close){V.v='path';render()}
+else if(b.id==='didIt')finish();
+else if(d.o!==undefined){const q=path(V.p).steps[V.s].qs[A.i];if(+d.o===q[2]){b.classList.add('right');setTimeout(()=>{A.i++;A.i>=path(V.p).steps[V.s].qs.length?finish():stepView()},600)}else{b.classList.add('wrong');toast('Not quite. Try again!')}}
+else if(d.c){if(d.c===A.ans){b.classList.add('right');setTimeout(()=>{A.r++;if(A.r>=3)finish();else{newClock(modeFor(path(V.p).steps[V.s]));stepView()}},600)}else{b.classList.add('wrong');toast('Look at the short hand first')}}
+else if(d.m){A.tray.push(+d.m);stepView()}
+else if(d.rm!==undefined){A.tray.splice(+d.rm,1);stepView()}
+else if(b.id==='mClr'){A.tray=[];stepView()}
+else if(b.id==='mGo'){const s=path(V.p).steps[V.s],cu=cur(),tg=tgFor(s),sum=A.tray.reduce((a,c)=>a+c,0),t=tg[A.r];if(sum===t){A.r++;A.tray=[];toast('Exactly right!');A.r>=tg.length?finish():stepView()}else toast(sum<t?`Not enough. You need ${cu.s}${t-sum} more.`:`Too much by ${cu.s}${sum-t}.`)}
+else if(b.id==='tyGo'){const s=path(V.p).steps[V.s],v=document.getElementById('ty').value.trim(),tx=s.text;let ok=0;for(let i=0;i<tx.length;i++)if(v[i]===tx[i])ok++;const acc=Math.round(ok/Math.max(tx.length,v.length)*100),mins=A.t0?(Date.now()-A.t0)/60000:1,wpm=Math.round(v.length/5/Math.max(mins,.05));
+const need=NEED[lvl(kid(V.k))];if(acc>=need)finish();else document.getElementById('tyMsg').textContent=`Accuracy ${acc}% (${wpm} words a minute). Reach ${need}% to pass.`}
+else if(d.lv){const[id,dl]=d.lv.split('|'),k=kid(id);k.lvl=+dl===0?null:Math.min(4,Math.max(1,lvl(k)+ +dl));save();render()}
+else if(d.up)upsell();
+else if(d.trial){S.plan='premium';save();toast('Premium is on (test only)');render()}
+else if(d.free){S.plan='free';save();render()}
+else if(d.autoa){autoAssign(kid(d.autoa));save();toast('Age-right paths ticked');render()}
+else if(d.v){V.v=d.v;render()}
+else if(d.buy){const k=fx(kid(V.k)),it=ITEMS.find(x=>x.id===d.buy);if(k.owned.includes(it.id))k.eq[it.slot]=k.eq[it.slot]===it.id?null:it.id;else if(bal(k)>=it.c){k.spent+=it.c;k.owned.push(it.id);k.eq[it.slot]=it.id;toast('You got the '+it.n+'!')}save();render()}
+else if(d.ask){const k=fx(kid(V.k)),r=S.rewards.find(x=>x.id===d.ask);confirmBox(`Spend ${r.c} stars on “${r.n}”?`,()=>{if(bal(k)<r.c)return;k.spent+=r.c;S.claims.push({id:'c'+Date.now(),k:k.id,n:r.n,c:r.c,st:'asked'});save();render();toast('Sent to your grown-up!')})}
+else if(d.sq!==undefined){const k=fx(kid(V.k)),q=surprise(k);if(+d.sq===q[2]){const tried=k.sur.d===today()&&k.sur.tries,bn=tried?1:2;k.stars+=bn;k.sur={d:today(),ok:true,b:bn};save();b.classList.add('right');toast(`Correct! +${bn} bonus star${bn>1?'s':''}`);setTimeout(render,700)}else{k.sur={d:today(),tries:1};save();b.classList.add('wrong');toast('Not quite. Try again!')}}
+else if(d.ren){const k=fx(kid(V.k));ov.innerHTML=`<div class="ov"><form class="ovc" id="gf">${owl(90)}<label for="gN">Give your guide a name</label><input type="text" id="gN" maxlength="14" value="${esc(k.gn)}" required><div style="display:flex;gap:10px;justify-content:center;margin-top:14px"><button class="go">Save</button><button class="btn2" type="button" data-nope="1">Cancel</button></div></form></div>`}
+else if(d.cg){const c=S.claims.find(x=>x.id===d.cg);c.st='given';save();render()}
+else if(d.cr){const c=S.claims.find(x=>x.id===d.cr),k=kid(c.k);if(k)k.spent=Math.max(0,k.spent-c.c);c.st='refunded';save();render()}
+else if(d.delr){S.rewards=S.rewards.filter(r=>r.id!==d.delr);save();render()}
+else if(d.tab){V.tab=d.tab;render()}
+else if(d.pk){V.pk=d.pk;render()}
+else if(d.ok){const[k,p,s]=d.ok.split('|');markDone(kid(k),p,+s);toast('Approved: star given');render()}
+else if(d.no){const[k,p,s]=d.no.split('|');const kk=kid(k);kk.pending=kk.pending.filter(x=>!(x.p===p&&x.s===+s));save();toast('Sent back to try again');render()}
+else if(d.delp){S.custom=S.custom.filter(p=>p.id!==d.delp);S.kids.forEach(k=>k.assigned=k.assigned.filter(x=>x!==d.delp));save();render()}
+else if(d.delk){confirmBox(`Remove ${kid(d.delk).name} and their progress?`,()=>{S.kids=S.kids.filter(k=>k.id!==d.delk);V.pk=null;save();render()})}
+else if(b.id==='sSave'){S.approve=document.getElementById('sAp').checked;S.faith=document.getElementById('sF').checked;S.cur=document.getElementById('sC').value;S.limit=Math.max(0,+document.getElementById('sL').value||0);const np=document.getElementById('sP').value;if(np){if(/^\d{4}$/.test(np))S.pin=np;else{toast('PIN must be 4 digits');return}}save();toast('Settings saved')}
+else if(b.id==='instBtn'){if(window.__ip){window.__ip.prompt();window.__ip.userChoice.finally(()=>{window.__ip=null;b.hidden=true})}}
+else if(b.id==='bkDl'){try{const bl=new Blob([JSON.stringify(S)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='skill-kids-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Backup downloaded')}catch(err){toast('Download is not allowed here')}}
+else if(b.id==='reset')confirmBox('Erase all children, progress and your paths?',()=>{S=seed();save();V.v='home';render()});
+else if(d.yes){const f=window.__cf;ov.innerHTML='';f&&f()}
+else if(d.nope)ov.innerHTML='';});
+function upsell(why){ov.innerHTML=`<div class="ov"><div class="ovc" style="text-align:start"><h2 style="font-size:32px">Skill Kids Premium</h2>${why?`<p><strong>${esc(why)}</strong></p>`:''}<p>One family plan unlocks:</p><ul style="padding-left:20px;margin:0">${['Unlimited children','The full path library, with new paths every month','Set each child’s level yourself, with level-up suggestions','Unlimited paths of your own, plus your own quiz questions','Sync across devices and add a second parent','Photo proof for real-life tasks','Weekly progress report and certificates','Extra badges, avatars and themes'].map(x=>`<li>${x}</li>`).join('')}</ul><div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap"><button class="go" data-trial="1">Start 7-day free trial</button><button class="btn2" data-nope="1">Not now</button></div><p class="note">Test version: this switches Premium on so you can try it. No payment is taken. Real payments will go through Google Play.</p></div></div>`}
+function confirmBox(msg,f){window.__cf=f;ov.innerHTML=`<div class="ov"><div class="ovc"><p class="big">${esc(msg)}</p><div style="display:flex;gap:10px;justify-content:center"><button class="go" data-yes="1">Yes</button><button class="btn2" data-nope="1">Cancel</button></div></div></div>`}
+document.addEventListener('change',e=>{if(e.target.id==='bkUp'){const f=e.target.files[0];if(!f)return;f.text().then(t=>{const x=JSON.parse(t);if(!x||!Array.isArray(x.kids))throw 0;confirmBox('Replace everything on this phone with the backup from '+(f.name||'file')+'?',()=>{S=x;S.kids.forEach(fx);S.rewards=S.rewards||[];S.claims=S.claims||[];save();V.v='home';render();toast('Backup restored')})}).catch(()=>toast('That file is not a Skill Kids backup'));e.target.value='';return}if(e.target.id==='ph'){const f=e.target.files[0];if(!f)return;const url=URL.createObjectURL(f),im=new Image();im.onload=()=>{const r=Math.min(1,320/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*r);cv.height=Math.round(im.height*r);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);A.photo=cv.toDataURL('image/jpeg',.7);URL.revokeObjectURL(url);const pv=document.getElementById('phPrev');if(pv)pv.innerHTML=`<img src="${A.photo}" alt="Your photo" style="max-width:200px;border-radius:14px">`};im.onerror=()=>toast('That photo could not be opened');im.src=url;return}const a=e.target.dataset.as;if(a){const k=kid(V.pk);k.assigned=e.target.checked?[...k.assigned,a]:k.assigned.filter(x=>x!==a);save()}});
+document.addEventListener('input',e=>{if(e.target.id==='ty'&&!A.t0)A.t0=Date.now()});
+document.addEventListener('submit',e=>{e.preventDefault();
+if(e.target.id==='gf'){const k=kid(V.k),v=document.getElementById('gN').value.trim();if(v)k.gn=v;save();render();return}
+if(e.target.id==='rf'){const n=document.getElementById('rN').value.trim();if(!n)return;S.rewards.push({id:'r'+Date.now(),n,c:Math.max(1,+document.getElementById('rC').value||10)});save();toast('Reward added');render();return}if(e.target.id==='cf'){if(!prem()&&S.custom.length>=FREE.custom){upsell('The free plan includes up to 3 paths of your own.');return}const steps=document.getElementById('cS').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,15).map(t=>D(t,''));if(!steps.length)return;
+S.custom.push({id:'c'+Date.now(),custom:true,cat:document.getElementById('cC').value,title:document.getElementById('cT').value.trim(),age:document.getElementById('cA').value.trim()||'All',steps});save();toast('Path saved. Assign it to a child.');V.tab='assign';render()}
+if(e.target.id==='kf'){const n=document.getElementById('kN').value.trim();if(!n)return;if(!prem()&&S.kids.length>=FREE.kids){upsell('The free plan includes up to 2 children.');return}S.kids.push({id:'k'+Date.now(),name:n,age:+document.getElementById('kA').value||7,col:COLS[S.kids.length%COLS.length],assigned:[],done:{},pending:[],stars:0,used:{d:'',m:0}});fx(S.kids.at(-1));autoAssign(S.kids.at(-1));save();toast(n+' added with paths for their age.');V.pk=S.kids.at(-1).id;V.tab='assign';render()}});
+addEventListener('popstate',()=>{const up={step:'path',path:'kid',shop:'kid',rewards:'kid',scrap:'kid',kid:'home',parent:'home'}[V.v];if(up){popping=true;V.v=up;render();popping=false}});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__ip=e;const ib=document.getElementById('instBtn');if(ib)ib.hidden=false});
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(err){}
+render();
+}
+</script>
+</body>
+</html>
