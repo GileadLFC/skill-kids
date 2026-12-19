@@ -1,5 +1,5 @@
 // Skill Kids offline worker. Change VERSION each time you upload new files.
-const VERSION = 'skillkids-v1.4.3';
+const VERSION = 'skillkids-v1.4.6';
 const FILES = ['./', './index.html', './firebase-config.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
